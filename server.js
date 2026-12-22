@@ -1,0 +1,85 @@
+// One server for everything: the website, accounts (login) and live matchmaking.
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { WebSocketServer } from 'ws';
+
+const dir = path.dirname(fileURLToPath(import.meta.url));
+const PORT = process.env.PORT || 8080;
+
+// ---- storage: memory + file by default; set KV_REST_API_URL / KV_REST_API_TOKEN to use Redis (accounts then survive restarts)
+const KV = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+const KT = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+const mem = new Map();
+const FILE = path.join(dir, 'data.json');
+try { for (const [k, v] of Object.entries(JSON.parse(fs.readFileSync(FILE, 'utf8')))) mem.set(k, v); } catch {}
+const persist = () => { try { fs.writeFileSync(FILE, JSON.stringify(Object.fromEntries(mem))); } catch {} };
+const rest = async (cmd) => (await (await fetch(KV, { method: 'POST', headers: { Authorization: 'Bearer ' + KT }, body: JSON.stringify(cmd) })).json()).result;
+const kvGet = async (k) => (KV ? rest(['GET', k]) : mem.get(k) ?? null);
+const kvSetNew = async (k, v) => { if (KV) return rest(['SETNX', k, v]); if (mem.has(k)) return 0; mem.set(k, v); persist(); return 1; };
+const kvSet = async (k, v) => { if (KV) return rest(['SET', k, v, 'EX', 7776000]); mem.set(k, v); persist(); };
+const kvDel = async (k) => { if (KV) return rest(['DEL', k]); mem.delete(k); persist(); };
+
+// ---- accounts
+const hash = (p, s) => crypto.scryptSync(String(p), s, 32).toString('hex');
+const same = (a, b) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
+async function session(user) { const token = crypto.randomBytes(24).toString('hex'); await kvSet('s:' + token, user); return { user, token }; }
+async function auth(b) {
+  const { action, pass, token } = b || {};
+  const name = String(b?.user || '').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 16);
+  if (action === 'signup') {
+    if (name.length < 3 || String(pass || '').length < 6) return [400, { error: 'Username 3+ letters, password 6+ characters' }];
+    const salt = crypto.randomBytes(16).toString('hex');
+    if (!(await kvSetNew('u:' + name, JSON.stringify({ salt, hash: hash(pass, salt) })))) return [409, { error: 'Username taken' }];
+    return [200, await session(name)];
+  }
+  if (action === 'login') {
+    const d = JSON.parse((await kvGet('u:' + name)) || 'null');
+    if (!d || !same(hash(pass, d.salt), d.hash)) return [401, { error: 'No account with that name, or wrong password. New here? Press Create account.' }];
+    return [200, await session(name)];
+  }
+  if (action === 'me') { const n = token ? await kvGet('s:' + token) : null; return n ? [200, { user: n }] : [401, { error: 'Session expired' }]; }
+  if (action === 'logout') { if (token) await kvDel('s:' + token); return [200, { ok: 1 }]; }
+  return [400, { error: 'Bad request' }];
+}
+
+// ---- website + login API
+const server = http.createServer(async (req, res) => {
+  if (req.method === 'POST' && req.url === '/api/auth') {
+    let body = ''; for await (const c of req) { body += c; if (body.length > 5000) return res.writeHead(413).end(); }
+    let out;
+    try { out = await auth(JSON.parse(body || '{}')); } catch { out = [500, { error: 'Server error' }]; }
+    res.writeHead(out[0], { 'content-type': 'application/json' }).end(JSON.stringify(out[1]));
+  } else if (req.method === 'GET' && (req.url === '/' || req.url.startsWith('/?'))) {
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(fs.readFileSync(path.join(dir, 'public', 'index.html')));
+  } else res.writeHead(404).end('Not found');
+});
+
+// ---- live matchmaking + relay
+const wss = new WebSocketServer({ server });
+const queues = { duo: [], war: [] };
+const send = (w, o) => { if (w && w.readyState === 1) w.send(JSON.stringify(o)); };
+const leave = (w) => { for (const k in queues) queues[k] = queues[k].filter((x) => x !== w); };
+wss.on('connection', (ws) => {
+  ws.on('message', async (raw) => {
+    let d; try { d = JSON.parse(raw); } catch { return; }
+    if (d.t === 'queue') {
+      if (!queues[d.mode]) return;
+      if (!d.token || (await kvGet('s:' + d.token)) !== d.user) return send(ws, { t: 'err', m: 'Please log in again.' });
+      leave(ws);
+      ws.user = String(d.user).slice(0, 16);
+      const L = (queues[d.mode] = queues[d.mode].filter((w) => w.readyState === 1));
+      L.push(ws);
+      if (L.length >= 2) {
+        const a = L.shift(), b = L.shift(), seed = Math.floor(Math.random() * 1000);
+        a.peer = b; b.peer = a;
+        send(a, { t: 'match', mode: d.mode, idx: 0, seed, opp: b.user });
+        send(b, { t: 'match', mode: d.mode, idx: 1, seed, opp: a.user });
+      } else send(ws, { t: 'q', n: L.length });
+    } else if (ws.peer && (d.t === 's' || d.t === 'g' || d.t === 'e')) send(ws.peer, d);
+  });
+  ws.on('close', () => { leave(ws); if (ws.peer) { send(ws.peer, { t: 'left' }); ws.peer.peer = null; } });
+});
+server.listen(PORT, () => console.log('Gilla online on port ' + PORT));
