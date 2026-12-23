@@ -129,7 +129,7 @@ function kill(o,how,loc){if(net&&net.mode==='duo'&&o.rem&&!loc){send({t:'e',k:'p
 function respawn(o){if(o.pool>.4)DC.push({x:o.x,z:o.z,r:o.pool,ps:o.ps,c:'#5c0606'});let a=R()*6.28,d=30+R()*35;o.x=P.x+C(a)*d;o.z=P.z+S(a)*d;hit(o,.8);Object.assign(o,{st:'roam',mush:0,by:0,pr:0,vp:0,y:0,vy:0,ix:0,iz:0,jc:0,hp:100,nohead:0,sq:1,sp:0,pool:0,c:cols[R()*7|0],t:R()*10,tm:0})}
 function smash(){let tx=P.x+S(P.ry)*2.8,tz=P.z+C(P.ry)*2.8;if(net&&net.mode==='war'&&RP&&!RP.dead&&Math.hypot(RP.x-tx,RP.z-tz)<2.6){send({t:'e',k:'hit',d:34});blood(RP.x,1.6,RP.z,40,6,6)}snd(.25,300,1);shake=Math.max(shake,.25);G.forEach(o=>{if((o.st==='roam'||o.st==='grab')&&Math.hypot(o.x-tx,o.z-tz)<2.6)kill(o,'smash')})}
 function stab(){let tx=P.x+S(P.ry)*1.9,tz=P.z+C(P.ry)*1.9;if(net&&net.mode==='war'&&RP&&!RP.dead&&Math.hypot(RP.x-tx,RP.z-tz)<2.2){send({t:'e',k:'hit',d:34});blood(RP.x,1.6,RP.z,25,5,5)}snd(.12,1800,.5);G.forEach(o=>{if((o.st==='roam'||o.st==='grab')&&Math.hypot(o.x-tx,o.z-tz)<2.2)kill(o,'stab')})}
-function throwK(){if(!kh||gr?.st==='exec')return;kh=0;kt=.9;KN.push({x:P.x+S(P.ry)*1.2,y:2.3,z:P.z+C(P.ry)*1.2,vx:S(P.ry)*45,vz:C(P.ry)*45,a:0,l:2.5,st:0});snd(.15,3000,.3)}
+function throwK(){if(!kh||gr?.st==='exec')return;kh=0;kt=.9;KN.push({x:P.x+S(P.ry)*1.2,y:2.3,z:P.z+C(P.ry)*1.2,vx:S(P.ry)*45,vz:C(P.ry)*45,a:0,l:2.5,st:0});snd(.15,3000,.3);if(net){let k=KN[KN.length-1];send({t:'e',k:'kn',x:r2(k.x),z:r2(k.z),vx:r2(k.vx),vz:r2(k.vz)})}}
 function shoot(){lastShot=performance.now();
  let fx=S(P.ry),fz=C(P.ry),wt=60,bt=60,best=null;snd(.2,2400,.6);
  for(let t=1;t<60;t++){let px=P.x+fx*t,pz=P.z+fz*t;if(walls.some(w=>Math.abs(px-w.x)<w.w/2&&Math.abs(pz-w.z)<w.d/2)){wt=t;break}}
@@ -244,6 +244,7 @@ function onNet(d){
  else if(d.t==='e'){
   if(d.k==='pk'&&net.idx===0){let o=G[d.i];if(o&&(o.st==='roam'||o.st==='grab'))kill(o,d.how)}
   else if(d.k==='gore')gore()
+  else if(d.k==='kn'){KN.push({x:d.x,y:2.3,z:d.z,vx:d.vx,vz:d.vz,a:0,l:2.5,st:0,foe:1});snd(.15,3000,.2)}
   else if(d.k==='press')spawnPress(d.x,d.z,d.r)
   else if(d.k==='gb'&&net.mode==='war'){if(!iDead&&!inPr&&!(holdRP&&net.idx===0)){holdRP=0;held=1;heldT=9;taps=0;noCmd();P.ix=P.iz=P.vy=0;shake=.3;snd(.3,400,.7)}}
   else if(d.k==='rl')held=0
@@ -474,8 +475,12 @@ function frame(now){
  if(wp===4&&kh){let e=k=>[hand[0]+hd[0]*k,hand[1]+hd[1]*k,hand[2]+hd[2]*k];limb(e(-.15),e(.35),.06,.06,'#222',4);limb(e(.35),e(1.25),.07,.02,'#cdd3da',4)}
  noP=0;yo=0;SQ=zf=null;if(fp&&!stuck())viewModel();
  for(let i=KN.length-1;i>=0;i--){let k=KN[i];k.l-=dt;if(k.l<=0){KN.splice(i,1);continue}
-  if(!k.st){k.x+=k.vx*dt;k.z+=k.vz*dt;k.a+=dt*30;if(walls.some(w=>Math.abs(k.x-w.x)<w.w/2&&Math.abs(k.z-w.z)<w.d/2)){k.st=1;k.l=Math.min(k.l,4)}
-   G.forEach(o=>{if(!k.st&&(o.st==='roam'||o.st==='grab')&&Math.hypot(o.x-k.x,o.z-k.z)<1.1){k.st=1;k.l=Math.min(k.l,4);kill(o,'stab')}})}
+  if(!k.st){k.a+=dt*30;let n=Math.max(1,Math.ceil(45*dt/.4));   // small steps, so a fast knife cannot skip past anyone
+   for(let s=0;s<n&&!k.st;s++){k.x+=k.vx*dt/n;k.z+=k.vz*dt/n;const stop=()=>{k.st=1;k.l=Math.min(k.l,4)};
+    if(walls.some(w=>Math.abs(k.x-w.x)<w.w/2&&Math.abs(k.z-w.z)<w.d/2)){stop();break}
+    if(k.foe){if(Math.hypot(P.x-k.x,P.z-k.z)<1.1)stop();continue}   // thrown by the other player: only for show, their game counts the hit
+    if(net&&net.mode==='war'&&!RP.dead&&Math.hypot(RP.x-k.x,RP.z-k.z)<1.2){stop();send({t:'e',k:'hit',d:25});send({t:'e',k:'hit',d:25});blood(RP.x,1.9,RP.z,45,6,6);snd(.2,800,.9);shake=Math.max(shake,.15);break}
+    for(const o of G)if((o.st==='roam'||o.st==='grab')&&Math.hypot(o.x-k.x,o.z-k.z)<1.1){stop();kill(o,'stab');break}}}
   else k.y=Math.max(.15,k.y-dt*6);
   let dx=k.vx/45,dz=k.vz/45,a=k.st?0:k.a,dr=[dx*C(a),S(a),dz*C(a)];limb([k.x-dr[0]*.6,k.y-dr[1]*.6,k.z-dr[2]*.6],[k.x+dr[0]*.6,k.y+dr[1]*.6,k.z+dr[2]*.6],.05,.03,'#cdd3da',4)}
  for(let i=TR.length-1;i>=0;i--){let t=TR[i];t.l-=dt;if(t.l<=0)TR.splice(i,1);else limb(t.a,t.b,.04,.04,'#fff3b0',3)}
