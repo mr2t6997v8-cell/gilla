@@ -63,6 +63,12 @@ const server = http.createServer(async (req, res) => {
     } catch {
       res.writeHead(404).end('Favicon not found');
     }
+  } else if (req.method === 'GET' && req.url === '/guineapig.webp') {
+    try {
+      res.writeHead(200, { 'content-type': 'image/webp', 'cache-control': 'public, max-age=86400' }).end(fs.readFileSync(path.join(dir, 'public', 'guineapig.webp')));
+    } catch {
+      res.writeHead(404).end('Not found');
+    }
   } else if (req.method === 'GET' && req.url === '/gore.mp4') {
     const f = path.join(dir, 'public', 'gore.mp4');
     if (!fs.existsSync(f)) return res.writeHead(404).end('Not found');
@@ -90,6 +96,7 @@ wss.on('connection', (ws) => {
       leave(ws);
       ws.user = String(d.user).slice(0, 16);
       ws.admin = isAdmin(ws.user);
+      ws.press = false;
       const L = (queues[d.mode] = queues[d.mode].filter((w) => w.readyState === 1));
       L.push(ws);
       if (L.length >= 2) {
@@ -100,7 +107,10 @@ wss.on('connection', (ws) => {
       } else send(ws, { t: 'q', n: L.length });
     } else if (ws.peer && (d.t === 's' || d.t === 'g' || d.t === 'e')) {
       if (d.t === 'e' && d.k === 'hit' && !(d.d >= 0 && d.d <= (ws.admin ? 999 : 34))) return;
-      if (d.t === 'e' && d.k === 'gore' && !ws.admin) return;
+      if (d.t === 'e' && (d.k === 'gore' || d.k === 'press') && !ws.admin) return;
+      if (d.t === 'e' && d.k === 'press') ws.press = ws.peer.press = true;
+      // grabbing a player only works while an admin's press is in the match
+      if (d.t === 'e' && (d.k === 'gb' || (d.k === 'pv' && d.i < 0)) && !ws.press) return;
       send(ws.peer, d);
     }
   });
