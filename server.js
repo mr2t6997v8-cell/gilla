@@ -63,6 +63,16 @@ const server = http.createServer(async (req, res) => {
     } catch {
       res.writeHead(404).end('Favicon not found');
     }
+  } else if (req.method === 'GET' && req.url === '/gore.mp4') {
+    const f = path.join(dir, 'public', 'gore.mp4');
+    if (!fs.existsSync(f)) return res.writeHead(404).end('Not found');
+    const size = fs.statSync(f).size, m = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
+    const a = m ? +m[1] : 0, b = m && m[2] ? Math.min(+m[2], size - 1) : size - 1;
+    if (a > b) return res.writeHead(416, { 'content-range': 'bytes */' + size }).end();
+    const head = { 'content-type': 'video/mp4', 'accept-ranges': 'bytes', 'content-length': b - a + 1, 'cache-control': 'public, max-age=86400' };
+    if (m) head['content-range'] = `bytes ${a}-${b}/${size}`;
+    res.writeHead(m ? 206 : 200, head);
+    fs.createReadStream(f, { start: a, end: b }).pipe(res);
   } else res.writeHead(404).end('Not found');
 });
 
@@ -90,6 +100,7 @@ wss.on('connection', (ws) => {
       } else send(ws, { t: 'q', n: L.length });
     } else if (ws.peer && (d.t === 's' || d.t === 'g' || d.t === 'e')) {
       if (d.t === 'e' && d.k === 'hit' && !(d.d >= 0 && d.d <= (ws.admin ? 999 : 34))) return;
+      if (d.t === 'e' && d.k === 'gore' && !ws.admin) return;
       send(ws.peer, d);
     }
   });
