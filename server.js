@@ -49,6 +49,10 @@ async function auth(b) {
 }
 
 // ---- website + login API
+// VER changes whenever index.html changes, so tabs with an old version can be told to reload
+const PAGE = fs.readFileSync(path.join(dir, 'public', 'index.html'), 'utf8');
+const VER = crypto.createHash('sha256').update(PAGE).digest('hex').slice(0, 12);
+const HTML = PAGE.replace('__VER__', VER);
 const server = http.createServer(async (req, res) => {
   if (req.method === 'POST' && req.url === '/api/auth') {
     let body = ''; for await (const c of req) { body += c; if (body.length > 5000) return res.writeHead(413).end(); }
@@ -56,7 +60,9 @@ const server = http.createServer(async (req, res) => {
     try { out = await auth(JSON.parse(body || '{}')); } catch { out = [500, { error: 'Server error' }]; }
     res.writeHead(out[0], { 'content-type': 'application/json' }).end(JSON.stringify(out[1]));
   } else if (req.method === 'GET' && (req.url === '/' || req.url.startsWith('/?'))) {
-    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(fs.readFileSync(path.join(dir, 'public', 'index.html')));
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }).end(HTML);
+  } else if (req.method === 'GET' && req.url === '/version') {
+    res.writeHead(200, { 'content-type': 'text/plain', 'cache-control': 'no-store' }).end(VER);
   } else if (req.method === 'GET' && req.url.startsWith('/favicon.png')) {
     try {
       res.writeHead(200, { 'content-type': 'image/png' }).end(fs.readFileSync(path.join(dir, 'public', 'favicon.png')));
@@ -92,6 +98,7 @@ wss.on('connection', (ws) => {
     let d; try { d = JSON.parse(raw); } catch { return; }
     if (d.t === 'queue') {
       if (!queues[d.mode]) return;
+      if (d.ver !== VER) return send(ws, d.ver ? { t: 'old' } : { t: 'err', m: 'The game was updated! Refresh this page (Cmd+R or Ctrl+R) and try again.' });
       if (!d.token || (await kvGet('s:' + d.token)) !== d.user) return send(ws, { t: 'err', m: 'Please log in again.' });
       leave(ws);
       ws.user = String(d.user).slice(0, 16);

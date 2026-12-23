@@ -195,7 +195,10 @@ async function auth(act,u,p){
  if(act==='signup'){if(n.length<3||p.length<6)throw'Username 3+ letters, password 6+ characters';if(db[n])throw'Username taken';let s=Math.random().toString(36).slice(2);db[n]={s,h:await sha(p,s)};LS.set('ga',JSON.stringify(db))}
  else{let a=db[n];if(!a||a.h!==await sha(p,a.s))throw'No account with that name, or wrong password. New here? Press Create account.'}
  return{user:n,token:'local'}}
-function openOv(){document.exitPointerLock();ov.hidden=false;au.hidden=!!me;pk.hidden=!me;if(me)$('who').textContent=me;else $('er').textContent=''}
+// the server fills in VER; a tab that is still on an older version reloads itself
+const VER='__VER__';
+async function checkVer(){if(net||VER.startsWith('__')||!API)return;try{let v=await(await fetch('/version',{cache:'no-store'})).text();if(/^[0-9a-f]{12}$/.test(v)&&v!==VER&&!net)location.reload()}catch(e){}}
+function openOv(){checkVer();document.exitPointerLock();ov.hidden=false;au.hidden=!!me;pk.hidden=!me;if(me)$('who').textContent=me;else $('er').textContent=''}
 function setMP(on){if(!on&&(ws||net))endNet();multi=on;$('mb2').textContent='🎮 '+(on?'Multiplayer':'Singleplayer');$('m2m').hidden=true;if(on)openOv();else ov.hidden=true}
 const go=async act=>{let u=$('un').value.trim(),p=$('pw').value;$('er').textContent='';try{let d=await auth(act,u,p);me=d.user;admin=!!d.admin;LS.set('gs',JSON.stringify({user:d.user,token:d.token}));$('pw').value='';openOv();if(apiDown)$('st').textContent='Account server unreachable, so this account only works on this device.';else if(memOnly)$('st').textContent='Storage is blocked in this view, so this account only lasts until you reload. Open the game from the downloaded file or your Vercel site to keep it.'}catch(e){$('er').textContent=typeof e==='string'?e:((e&&e.message)||'Something went wrong')}};
 $('lg').onclick=()=>go('login');$('su').onclick=()=>go('signup');$('pw').onkeydown=e=>{if(e.key==='Enter')go('login')};
@@ -211,7 +214,7 @@ function mmStart(mode){
  if(ws){ws.onclose=null;try{ws.close()}catch(e){}}
  st('Connecting...');
  try{ws=new WebSocket(WS_URL)}catch(e){st('Could not reach the server.');return}
- ws.onopen=()=>{send({t:'queue',mode,user:me,token:ses().token});st('Searching for a '+(mode==='duo'?'DUO':'1V1')+' match... waiting for another player')};
+ ws.onopen=()=>{send({t:'queue',ver:VER,mode,user:me,token:ses().token});st('Searching for a '+(mode==='duo'?'DUO':'1V1')+' match... waiting for another player')};
  ws.onmessage=m=>{let d;try{d=JSON.parse(m.data)}catch(e){return}onNet(d)};
  ws.onclose=()=>{if(net){banner('Disconnected');endNet()}else st('Disconnected from the server.')};
  ws.onerror=()=>st('Could not reach the server. Check the address and try again.')}
@@ -221,6 +224,7 @@ function onNet(d){
   G.forEach(o=>{o.rem=d.mode==='duo'&&d.idx===1?1:0;o.off=d.mode==='war'?1:0;o.tx=undefined;if(o.off)o.st='dead';else if(!o.rem)respawn(o)});
   ov.hidden=true;banner(d.mode==='duo'?'DUO with '+d.opp:'1V1 vs '+d.opp+' - first to 5')}
  else if(d.t==='q')st('Searching... '+d.n+' waiting')
+ else if(d.t==='old'){st('The game was updated. Loading the new version...');setTimeout(()=>location.reload(),900)}
  else if(d.t==='err')st(d.m)
  else if(!net)return;
  else if(d.t==='s'){RP.tx=d.x;RP.tz=d.z;RP.y=d.y;RP.tr=d.r;RP.wp=d.w;RP.sw=d.a;RP.fl=d.f}
@@ -253,7 +257,7 @@ document.querySelectorAll('#m2m button').forEach(b=>b.onclick=()=>{setMP(+b.data
 // ADMIN COMMANDS (press / when logged in as an admin)
 const cmd=$('cmd');
 function openCmd(){document.exitPointerLock();cmd.hidden=false;cmd.value='/';cmd.focus()}
-cmd.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){cmd.hidden=true;cmd.blur()}else if(e.key==='Enter'){let c=cmd.value.trim().toLowerCase();cmd.hidden=true;cmd.blur();runCmd(c)}};
+cmd.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){cmd.hidden=true;cmd.blur()}else if(e.key==='Enter'){let c=cmd.value.trim().toLowerCase().replace(/^\/*/,'/');cmd.hidden=true;cmd.blur();runCmd(c)}};
 function runCmd(c){if(!admin)return banner('Admins only');
  if(c==='/kill'){if(net&&net.mode==='war')send({t:'e',k:'hit',d:999});else G.forEach(o=>{if(o.st==='roam'||o.st==='grab')kill(o,'smash')});banner('/kill')}
  else if(c==='/fly'){fly=!fly;if(!fly)P.vy=0;banner('Fly '+(fly?'ON (Space up, C down)':'OFF'))}
@@ -281,7 +285,7 @@ function burst(x,z,c){blood(x,PB+.3,z,170,17,4);chunks(x,PB+.3,z,80);for(let i=0
  for(let i=0;i<9;i++)gore2('bone',x,PB+.4,z,13);for(let i=0;i<5;i++)gore2('gut',x,PB+.4,z,10);
  for(let i=0;i<14;i++){let a=R()*6.28,d=1.6+R()*3.2;addDecal(x+C(a)*d,z+S(a)*d,.5+R()*1.4,['#5a0606','#7a0808','#3a0404'][R()*3|0])}
  if(PR)PR.bl=1;hs=.1;shake=.9;snd(.5,350,1.4);snd(.25,2600,.8)}
-function showPig(){$('pg').hidden=false;clearTimeout(pgT);pgT=setTimeout(()=>$('pg').hidden=true,5000)}
+function showPig(){$('pg').hidden=false;clearTimeout(pgT);const go=()=>pgT=setTimeout(()=>$('pg').hidden=true,5000);if(document.hidden)document.addEventListener('visibilitychange',go,{once:true});else go()}
 $('pg').onclick=()=>$('pg').hidden=true;
 function drawMush(o){let x=o.x,z=o.z,g=pressZ(-.012);if(PR&&Math.hypot(PR.x-x,PR.z-z)<.5)zf=g;
  sphere(x,PB+.06,z,1.5,.13,1.25,.4,'#6a0808',0,9);sphere(x+.35,PB+.1,z-.2,.7,.15,.6,1,'#8f1414',0,7);sphere(x-.5,PB+.1,z+.25,.6,.13,.5,2,o.c,0,6);
@@ -353,9 +357,8 @@ function seeRP(){let dx=RP.x-P.x,dz=RP.z-P.z,d=Math.hypot(dx,dz);if(d>20)return 
  for(let i=1;i<n;i++){let x=P.x+dx*i/n,z=P.z+dz*i/n;for(const w of walls)if(Math.abs(x-w.x)<w.w/2&&Math.abs(z-w.z)<w.d/2)return false}return true}
 // MAIN LOOP
 let last=performance.now();
-(function loop(now){
- requestAnimationFrame(loop);
- let rdt=Math.min((now-last)/1000,.1),dt=Math.min(rdt,.05);last=now;
+function frame(now){
+ let rdt=Math.min((now-last)/1000,1.5),dt=Math.min(rdt,.05);last=now;
  if(hs>0){hs-=dt;dt*=.05}
  let ci=Math.floor(P.x/12),cj=Math.floor(P.z/12);if(ci!==wi||cj!==wj){wi=ci;wj=cj;buildW()}
  polys=[];shake=Math.max(0,shake-dt*1.2);
@@ -489,5 +492,8 @@ let last=performance.now();
   b.k.forEach(q=>{let x=b.x+C(q[0])*q[1]*b.r,y=b.y+S(q[0])*q[1]*b.r;ctx.moveTo(x+q[2]*b.r,y);ctx.arc(x,y,q[2]*b.r,0,6.283)});
   b.d.forEach(q=>{let x=b.x+q[0]*b.r,w=q[2]*b.r,y=b.y+b.r*(.3+q[1]*Math.min(1,b.t/2.5));ctx.moveTo(x+w,b.y);ctx.lineTo(x+w,y);ctx.arc(x,y,w*1.3,0,3.14);ctx.lineTo(x-w,b.y);ctx.closePath()});
   ctx.fill('nonzero')}
-})(performance.now());
+}
+(function loop(){requestAnimationFrame(loop);frame(performance.now())})();
+// browsers pause covered windows; in a match keep the game going there so grabs, the press and deaths still happen
+setInterval(()=>{if(net&&performance.now()-last>200)frame(performance.now())},100);
 </script></body></html>
