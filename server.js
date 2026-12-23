@@ -8,6 +8,9 @@ import { WebSocketServer } from 'ws';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 8080;
+// Admins: set an ADMINS environment variable on Render, e.g. 00jacko,friendname
+const ADMINS = new Set((process.env.ADMINS || '').toLowerCase().split(',').map((x) => x.trim()).filter(Boolean));
+const isAdmin = (n) => ADMINS.has(String(n).toLowerCase());
 
 // ---- storage: memory + file by default; set KV_REST_API_URL / KV_REST_API_TOKEN to use Redis (accounts then survive restarts)
 const KV = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
@@ -25,7 +28,7 @@ const kvDel = async (k) => { if (KV) return rest(['DEL', k]); mem.delete(k); per
 // ---- accounts
 const hash = (p, s) => crypto.scryptSync(String(p), s, 32).toString('hex');
 const same = (a, b) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
-async function session(user) { const token = crypto.randomBytes(24).toString('hex'); await kvSet('s:' + token, user); return { user, token }; }
+async function session(user) { const token = crypto.randomBytes(24).toString('hex'); await kvSet('s:' + token, user); return { user, token, admin: isAdmin(user) }; }
 async function auth(b) {
   const { action, pass, token } = b || {};
   const name = String(b?.user || '').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 16);
@@ -40,7 +43,7 @@ async function auth(b) {
     if (!d || !same(hash(pass, d.salt), d.hash)) return [401, { error: 'No account with that name, or wrong password. New here? Press Create account.' }];
     return [200, await session(name)];
   }
-  if (action === 'me') { const n = token ? await kvGet('s:' + token) : null; return n ? [200, { user: n }] : [401, { error: 'Session expired' }]; }
+  if (action === 'me') { const n = token ? await kvGet('s:' + token) : null; return n ? [200, { user: n, admin: isAdmin(n) }] : [401, { error: 'Session expired' }]; }
   if (action === 'logout') { if (token) await kvDel('s:' + token); return [200, { ok: 1 }]; }
   return [400, { error: 'Bad request' }];
 }
@@ -52,12 +55,9 @@ const server = http.createServer(async (req, res) => {
     let out;
     try { out = await auth(JSON.parse(body || '{}')); } catch { out = [500, { error: 'Server error' }]; }
     res.writeHead(out[0], { 'content-type': 'application/json' }).end(JSON.stringify(out[1]));
-    } else if (req.method === 'GET' && (req.url === '/' || req.url.startsWith('/?'))) {
+  } else if (req.method === 'GET' && (req.url === '/' || req.url.startsWith('/?'))) {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(fs.readFileSync(path.join(dir, 'public', 'index.html')));
-  } else if (req.method === 'GET' && req.url.startsWith('/favicon.png')) {
-    res.writeHead(200, { 'content-type': 'image/png' }).end(fs.readFileSync(path.join(dir, 'public', 'favicon.png')));
   } else res.writeHead(404).end('Not found');
-
 });
 
 // ---- live matchmaking + relay
@@ -73,6 +73,7 @@ wss.on('connection', (ws) => {
       if (!d.token || (await kvGet('s:' + d.token)) !== d.user) return send(ws, { t: 'err', m: 'Please log in again.' });
       leave(ws);
       ws.user = String(d.user).slice(0, 16);
+      ws.admin = isAdmin(ws.user);
       const L = (queues[d.mode] = queues[d.mode].filter((w) => w.readyState === 1));
       L.push(ws);
       if (L.length >= 2) {
@@ -81,7 +82,10 @@ wss.on('connection', (ws) => {
         send(a, { t: 'match', mode: d.mode, idx: 0, seed, opp: b.user });
         send(b, { t: 'match', mode: d.mode, idx: 1, seed, opp: a.user });
       } else send(ws, { t: 'q', n: L.length });
-    } else if (ws.peer && (d.t === 's' || d.t === 'g' || d.t === 'e')) send(ws.peer, d);
+    } else if (ws.peer && (d.t === 's' || d.t === 'g' || d.t === 'e')) {
+      if (d.t === 'e' && d.k === 'hit' && !(d.d >= 0 && d.d <= (ws.admin ? 999 : 34))) return;
+      send(ws.peer, d);
+    }
   });
   ws.on('close', () => { leave(ws); if (ws.peer) { send(ws.peer, { t: 'left' }); ws.peer.peer = null; } });
 });
