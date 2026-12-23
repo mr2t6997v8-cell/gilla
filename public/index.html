@@ -31,9 +31,8 @@ canvas{display:block;width:100vw;height:100vh;cursor:none}
 #gv{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#a80d0d 0,#5a0404 55%,#1c0000 100%)}#gv[hidden]{display:none}
 #gv video{max-width:96vw;max-height:94vh;border-radius:6px;box-shadow:0 0 90px 30px rgba(255,0,0,.45)}#gv::after{content:'';position:absolute;inset:0;background:rgba(190,0,0,.22);pointer-events:none}
 #pg{position:fixed;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#d01616,#8a0606);cursor:pointer}#pg[hidden]{display:none}#pg svg{width:min(92vw,170vh);height:auto;animation:pgin .25s ease-out}@keyframes pgin{from{transform:scale(1.5);opacity:0}}
-#hn{position:fixed;left:50%;bottom:22%;transform:translateX(-50%);z-index:5;color:#fff;font:bold 22px monospace;text-align:center;text-shadow:0 0 6px #000,2px 2px 0 #900;pointer-events:none}
+#hn{position:fixed;left:50%;bottom:22%;width:max-content;max-width:92vw;transform:translateX(-50%);z-index:5;color:#fff;font:bold 22px monospace;text-align:center;white-space:pre-line;text-shadow:0 0 6px #000,2px 2px 0 #900;pointer-events:none}
 #sg{position:fixed;left:50%;top:56%;transform:translate(-50%,-50%);z-index:6;width:min(440px,88vw);text-align:center;color:#fff;font:bold 20px monospace;text-shadow:2px 2px 0 #000;pointer-events:none}#sg[hidden]{display:none}#sb{position:relative;height:30px;margin-top:8px;border:3px solid #fff;border-radius:6px;background:rgba(0,0,0,.65);overflow:hidden}#sf,#sz,#sm{position:absolute;top:0;bottom:0}#sf{left:0;background:#f2b705}#sz{background:#1fae3d}#sm{width:6px;margin-left:-3px;background:#fff}
-#cup{position:fixed;left:14px;bottom:14px;z-index:6;width:min(25vw,250px);transform:rotate(-3deg);box-shadow:0 6px 20px rgba(0,0,0,.6)}#cup[hidden]{display:none}
 #p{position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);color:#d00;font-size:28px;font-weight:bold;text-shadow:0 0 8px #fff;display:none;text-align:center;z-index:5}
 </style></head><body>
 <div id="ui">PREY: <span id="c">0</span> | <span id="w">HANDS</span><span id="a"></span><br>
@@ -51,7 +50,6 @@ canvas{display:block;width:100vw;height:100vh;cursor:none}
 </div>
 <input id="cmd" hidden autocomplete="off" placeholder="/respawn">
 <div id="sg" hidden><span id="sl"></span><div id="sb"><div id="sf"></div><div id="sz"></div><div id="sm"></div></div></div>
-<img id="cup" src="cupcake.webp" alt="I miss you Cupcake, with a guinea pig" hidden>
 <div id="hn"></div>
 <div id="pg" hidden><svg viewBox="0 0 1200 560" role="img" aria-label="RIP Cupcake. We will never forget you" fill="none" stroke="#0a0808" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="25" d="M59,246 51,57 85,58 91,58 97,61 102,65 108,74 115,81 118,88 119,99 121,110 121,117 119,129 116,136 112,144 108,152 101,155 95,159 88,161 56,160 133,247M175,55 176,247M224,247 227,57 257,57 265,58 271,62 277,67 285,72 287,80 292,90 293,99 293,109 292,120 293,130 288,139 282,145 279,153 270,158 264,160 256,159 225,159M458,89 449,71 442,61 429,58 419,65 406,78 396,99 392,125 386,154 387,183 391,208 399,228 409,242 418,248 429,246 441,237 453,217M498,54 501,170 500,168 504,184 506,198 510,212 515,224 520,231 525,241 535,245 540,246 549,244 556,240 562,233 566,224 573,210 576,200 577,183 578,168 576,56M621,246 615,57 645,54 654,55 661,58 668,65 674,71 679,78 682,87 685,98 685,107 683,116 683,127 681,136 674,143 670,150 662,155 657,156 649,158 619,158M799,88 787,71 779,60 766,59 756,62 746,77 736,100 731,125 729,153 731,179 736,206 744,228 755,240 765,247 777,245 788,233 796,217M837,249 885,59 919,250M855,183 906,179M961,62 959,252M1031,62 960,168M983,142 1032,252M1142,60 1072,62 1074,251 1147,250M1072,154 1131,153"/><path stroke-width="11" d="M292,342 299,418 313,371 323,419 335,343M388,343 354,343 352,417 388,417M353,378 380,378M431,345 440,419 452,370 461,420 477,345M498,338 493,415M522,344 517,419 550,420M575,343 573,420 606,418M654,416 653,341 687,415 689,341M744,337 712,336 707,412 743,411M709,374 737,372M761,340 781,414 801,339M854,338 820,339 817,415 852,415M818,375 847,376M874,413 874,338 891,338 894,339 895,340 900,341 900,344 905,346 905,351 906,352 906,357 907,362 904,367 903,368 902,373 900,376 896,377 893,378 890,377 873,378 909,412"/><path stroke-width="11" d="M382,455 351,459 353,530M353,493 378,489M422,457 430,459 435,466 439,480 442,494 439,507 436,519 430,531 424,534 416,532 411,524 406,511 404,499 408,482 411,470 416,463 423,459M460,527 461,454 475,453 478,454 482,453 485,457 489,460 490,460 491,465 494,468 492,474 491,478 491,481 490,485 487,488 484,490 481,492 478,492 475,493 461,495 496,527M545,475 543,466 537,459 531,461 525,464 519,469 515,480 515,492 515,505 519,516 520,524 526,531 533,534 539,533 543,530 549,520 550,512 550,500 534,502M606,456 573,458 569,531 604,532M571,495 597,492M624,458 664,458M645,459 642,533M704,452 723,486M741,453 721,486 719,526M775,454 781,457 788,465 794,474 794,489 794,503 792,516 785,524 780,530 773,526 766,520 760,509 760,492 761,480 764,467 768,456 776,455M813,453 815,498 813,497 813,503 816,510 816,514 818,518 823,521 826,526 829,526 833,528 837,525 837,524 842,522 843,519 847,514 849,509 850,502 850,496 849,453"/></svg></div>
 <div id="gv" hidden><video id="gvv" src="gore.mp4" playsinline preload="none"></video></div>
@@ -144,7 +142,7 @@ function shoot(){lastShot=performance.now();
 // INPUT
 onkeydown=e=>{if(goreOn){e.preventDefault();if(e.key==='Escape')goreEnd();return}if(!ov.hidden||!$('cmd').hidden)return;if(e.key==='/'){e.preventDefault();openCmd();return}initA();if(e.code==='Space'||e.code==='Tab'||e.code.startsWith('Arrow'))e.preventDefault();
  if(!$('pg').hidden){if(e.key==='Escape')$('pg').hidden=true}
- if(e.code==='Space'&&!e.repeat)jmp=1;K[e.code]=1;if(stuck()){if(e.code==='Space'&&!e.repeat)struggle();return}
+ if(e.code==='Space'&&!e.repeat)jmp=1;K[e.code]=1;if(stuck()){if(e.code==='Space'&&!e.repeat)struggle();if(e.code==='KeyV'&&!e.repeat&&inPr)look=!look;return}
  if(gr?.st==='exec')return;
  if(e.code==='KeyF'&&!e.repeat)tryPress();
  if(e.code==='KeyE'&&!gr&&!e.repeat)grabRP();
@@ -254,7 +252,7 @@ function onNet(d){
   else if(d.k==='pg'&&net.idx===0){let o=G[d.i];if(o&&o.st==='roam'){o.st='grab';o.by=1}}
   else if(d.k==='pr'&&net.idx===0){let o=G[d.i];if(o&&o.st==='grab'&&o.by){o.st='roam';o.by=0}}
   else if(d.k==='pp'&&net.idx===0){let o=G[d.i];if(o&&o.st==='grab'&&o.by&&PR&&PR.t<0)putIn(o)}
-  else if(d.k==='pv'&&PR){if(d.i<0){if(!iDead){held=0;inPr=1;T=T8;Y0=PLOW;taps=0;stopTry=0;missT=0;zone=.2+R()*.6;noCmd();P.ix=P.iz=P.vy=0;PR.v='me';PR.t=0;PR.b=0}}else if(G[d.i]){T=TQ;Y0=PLOW;PR.v=G[d.i];PR.t=0;PR.b=0;if(gr===PR.v){gr=null;pr.style.display='none'}}}
+  else if(d.k==='pv'&&PR){if(d.i<0){if(!iDead){held=0;inPr=1;inEyes();T=T8;Y0=PLOW;taps=0;stopTry=0;missT=0;zone=.2+R()*.6;noCmd();P.ix=P.iz=P.vy=0;PR.v='me';PR.t=0;PR.b=0}}else if(G[d.i]){T=TQ;Y0=PLOW;PR.v=G[d.i];PR.t=0;PR.b=0;if(gr===PR.v){gr=null;pr.style.display='none'}}}
   else if(d.k==='kill'&&net.idx===1){let o=G[d.i];if(o&&o.st!=='dead')kill(o,d.how,1)}
   else if(d.k==='hit'&&net.mode==='war')hurt(d.d)
   else if(d.k==='dead'&&net.mode==='war'){score[net.idx]++;RP.dead=1;holdRP=0;if(PR&&PR.v===RP)RP.mush=1;blood(RP.x,1.6,RP.z,100,9,6);chunks(RP.x,1.6,RP.z,50);for(let i=0;i<10;i++)gib(RP.x,1.5,RP.z,0,RP.c,.15+R()*.2);hs=.12;shake=.5;snd(.35,500,1.2);setTimeout(()=>{if(RP)RP.dead=RP.mush=0},3000);chk()}}
@@ -264,7 +262,7 @@ function drawW(o){let w=o.wp||1;if(w<2)return;let s=S(o.ry),c=C(o.ry),H=[o.x+c*.
  if(w===2){let k=o.sw?1.7:.4,dy=o.sw?-.9:2.1;limb(e(0,-.3),e(k,dy),.08,.08,'#6b4423',5);limb(e(k,dy,-.5),e(k,dy,.5),.3,.3,'#2b2b2b',4)}
  if(w===3){limb(e(-.8),e(1),.13,.13,'#1c1c1c',4);limb(e(.15),e(1),.18,.18,'#8a5a2b',4);limb(e(1),e(2.1),.05,.05,'#111',4);limb(e(-.8),e(-1.5,-.35),.11,.09,'#8a5a2b',4);limb(e(.25,-.05),e(.35,-.55),.1,.1,'#222',4);if(o.fl){let m=e(2.1);sphere(m[0],m[1],m[2],.45,.45,.45,0,'#ffe27a',0,6)}}
  if(w===4){let t=o.sw?.9:0;limb(e(t-.15),e(t+.3),.06,.06,'#222',4);limb(e(t+.3),e(t+1.2),.07,.02,'#cdd3da',4)}}
-function hurt(dm){if(iDead||!net)return;myHp-=dm;shake=.3;sb(2);if(myHp<=0){iDead=1;held=0;if(holdRP){holdRP=0;send({t:'e',k:'rl'})}send({t:'e',k:'dead'});score[1-net.idx]++;blood(P.x,1.6,P.z,100,9,6);chunks(P.x,1.6,P.z,50);banner('YOU DIED');setTimeout(()=>{if(net){P.x=6+net.idx*net.gap;P.z=6;if(inPr)P.y=0;inPr=0;myHp=100;iDead=0}},3000);chk()}}
+function hurt(dm){if(iDead||!net)return;myHp-=dm;shake=.3;sb(2);if(myHp<=0){iDead=1;held=0;if(holdRP){holdRP=0;send({t:'e',k:'rl'})}send({t:'e',k:'dead'});score[1-net.idx]++;blood(P.x,1.6,P.z,100,9,6);chunks(P.x,1.6,P.z,50);banner('YOU DIED');setTimeout(()=>{if(net){P.x=6+net.idx*net.gap;P.z=6;if(inPr)P.y=0;inPr=0;outEyes();myHp=100;iDead=0}},3000);chk()}}
 function chk(){if(net&&(score[0]>=5||score[1]>=5)){banner(score[net.idx]>=5?'YOU WIN!':'YOU LOSE');setTimeout(endNet,3500)}}
 function endNet(){if(goreOn)goreStop();gory=0;pReset();net=null;RP=null;SEED=0;wi=1e9;if(ws){ws.onclose=null;try{ws.close()}catch(e){}ws=null}G.forEach(o=>{o.off=0;o.rem=0;o.tx=undefined;respawn(o)});P.x=6;P.z=6;P.y=0;P.vy=0;if(multi)openOv()}
 document.querySelectorAll('.cd').forEach(c=>c.onclick=()=>mmStart(c.dataset.t==='duo'?'duo':'war'));
@@ -288,7 +286,7 @@ function runCmd(c){
 let PR=null,held=0,heldT=0,holdRP=0,holdT=0,inPr=0,gT=0,pgT;
 const stuck=()=>held||inPr,PB=.8,PTOP=5.1,PHIT=3.95,PLOW=.98,TQ=[1.4,3.8,4.8,6.4],T8=[6,8,9,10.6];
 let T=TQ,Y0=PLOW,noGrab=0,taps=0,stopTry=0,zone=.5,missT=0;
-function pReset(){T=TQ;Y0=PLOW;taps=0;PR=null;held=holdRP=inPr=0;gr=null;pr.style.display='none';$('hn').textContent=''}
+function pReset(){outEyes();T=TQ;Y0=PLOW;taps=0;PR=null;held=holdRP=inPr=0;gr=null;pr.style.display='none';$('hn').textContent=''}
 function pressSpot(){let b=null;for(const da of [0,.35,-.35,.7,-.7,1.2,-1.2,2,-2,3.1])for(const d of [6.5,5.5,8]){let r=P.ry+da,s={x:P.x+S(r)*d,z:P.z+C(r)*d,r:Math.atan2(P.x-(P.x+S(r)*d),P.z-(P.z+C(r)*d))};b=b||s;if(!wallN(s,2.7,0))return s}return b}
 function spawnPress(x,z,r){if(PR&&PR.v)return;PR={x,z,ry:r,t:-1,v:null,bl:0,b:0,drop:1};shake=.5;snd(.6,220,1.4)}
 function pPush(o){if(!PR)return;let dx=o.x-PR.x,dz=o.z-PR.z,d=Math.hypot(dx,dz)||.01;if(d<2.9){o.x=PR.x+dx/d*2.9;o.z=PR.z+dz/d*2.9}}
@@ -300,9 +298,22 @@ function remGrab(o,dt){if(gr===o){gT-=dt;if(o.st==='dead'||(gT<0&&!(o.st==='grab
 function putIn(o){PR.v=o;PR.t=0;PR.b=0;T=o===RP?T8:TQ;Y0=PLOW;if(gr===o){gr=null;pr.style.display='none'}if(o===RP)holdRP=0;else{o.st='press';o.by=0}if(net)send({t:'e',k:'pv',i:o===RP?-1:G.indexOf(o)});snd(.3,250,.9)}
 // getting away: tap [SPACE] when grabbed; in the press hit the stop button in the green, or tap fast if you missed
 const NG=25,NP=20,mark=()=>{let x=(PR.t*.75)%2;return x<1?x:2-x},ZW=.09;
+let look=0,lookA=0,fpWas=null;const PIC=new Image();PIC.src='cupcake.webp';
+function inEyes(){if(fpWas===null)fpWas=fp;fp=1;look=0;lookA=0;cam.tP=0;cam.tY=RP?Math.atan2(RP.x-PR.x,RP.z-PR.z):PR.ry}
+function outEyes(){if(fpWas===null)return;fp=fpWas;fpWas=null;look=0;cam.tP=fp?0:.25}
+// your own hands holding the picture; [V] brings it close
+function drawPhoto(dt){lookA+=((look?1:0)-lookA)*Math.min(1,dt*9);let a=lookA,m=(x,y)=>x+(y-x)*a,q=PR.t<T[0]?.3:1,tm=performance.now()/1000;
+ let ph=m(Math.min(H*.46,W*.5),Math.min(H*.8,W*.95)),pw=ph*1100/1240,cx=m(W*.5+Math.min(W*.27,H*.42),W*.5)+S(tm*23)*2*q,cy=m(H*.84,H*.46)+C(tm*19)*2*q+S(tm*2)*3,an=m(.13,-.015)+S(tm*1.7)*.012;
+ let ca=C(an),sa=S(an),pt=(x,y)=>[cx+x*ca-y*sa,cy+x*sa+y*ca],pg=(ps,c)=>{ctx.fillStyle=c;ctx.beginPath();ps.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fill()};
+ let u=ph*m(.13,.085),gy=ph*m(.2,.3);
+ [-1,1].forEach(s=>{let g=pt(s*pw*.5,gy),b=[cx+s*(pw*.5+u*2.2),H+u*3],dx=g[0]-b[0],dy=g[1]-b[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,w1=u*1.15,w2=u*.62;
+  pg([[b[0]+nx*w1,b[1]+ny*w1],[g[0]+nx*w2,g[1]+ny*w2],[g[0],g[1]],b],'#1b1b1b');pg([b,g,[g[0]-nx*w2,g[1]-ny*w2],[b[0]-nx*w1,b[1]-ny*w1]],'#0b0b0b');
+  pg([pt(s*(pw*.5-u*.5),gy-u*.9),pt(s*(pw*.5+u*.45),gy-u*.95),pt(s*(pw*.5+u*.8),gy-u*.1),pt(s*(pw*.5+u*.5),gy+u*.9),pt(s*(pw*.5-u*.5),gy+u*.8)],'#141414')});
+ ctx.save();ctx.translate(cx,cy);ctx.rotate(an);ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=22;ctx.shadowOffsetY=8;ctx.fillStyle='#c9c47a';ctx.fillRect(-pw/2,-ph/2,pw,ph);ctx.shadowColor='transparent';if(PIC.complete&&PIC.naturalWidth)ctx.drawImage(PIC,-pw/2,-ph/2,pw,ph);ctx.restore();
+ [-1,1].forEach(s=>{const f=(y,l,w,c)=>pg([pt(s*(pw*.5+u*.35),gy+y-w),pt(s*(pw*.5-l*.7),gy+y-w*.95),pt(s*(pw*.5-l),gy+y),pt(s*(pw*.5-l*.7),gy+y+w*.95),pt(s*(pw*.5+u*.35),gy+y+w)],c);f(-u*.35,u*1.25,u*.3,'#1d1d1d');f(u*.3,u*.55,u*.24,'#121212')})}
 function noCmd(){cmd.hidden=true;cmd.blur()}
 function openPress(){PR.v=null;Y0=plateY();PR.t=T[2];snd(.4,900,.7)}
-function getOut(){inPr=0;openPress();P.y=0;P.x=PR.x+S(PR.ry)*3.4;P.z=PR.z+C(PR.ry)*3.4;P.ix=S(PR.ry)*15;P.iz=C(PR.ry)*15;hit(P,.75);send({t:'e',k:'esc'});banner('YOU ESCAPED! GET REVENGE FOR CUPCAKE!')}
+function getOut(){inPr=0;outEyes();openPress();P.y=0;P.x=PR.x+S(PR.ry)*3.4;P.z=PR.z+C(PR.ry)*3.4;P.ix=S(PR.ry)*15;P.iz=C(PR.ry)*15;hit(P,.75);send({t:'e',k:'esc'});banner('YOU ESCAPED! GET REVENGE FOR CUPCAKE!')}
 function struggle(){if(iDead)return;
  if(held){taps++;shake=Math.max(shake,.08);if(taps>=NG){held=0;taps=0;P.y=0;P.ix=-S(P.ry)*4+S(RP.ry)*14;P.iz=-C(P.ry)*4+C(RP.ry)*14;snd(.2,700,.8);send({t:'e',k:'bf'});banner('YOU BROKE FREE!')}}
  else if(inPr&&PR&&PR.t<T[0]){if(!stopTry){if(PR.t<.9)return;stopTry=1;if(Math.abs(mark()-zone)<=ZW)getOut();else{taps=0;missT=PR.t;snd(.3,200,.8)}}
@@ -310,10 +321,10 @@ function struggle(){if(iDead)return;
 function goHome(){if(stuck()||iDead)return banner('Not now! Break free first');if(gr?.st==='exec')return;
  if(gr){if(!gr.rem)gr.st='roam';else send({t:'e',k:'pr',i:G.indexOf(gr)});gr=null}if(holdRP){holdRP=0;send({t:'e',k:'rl'})}
  P.x=net?6+net.idx*net.gap:6;P.z=6;P.y=P.vy=P.ix=P.iz=0;banner('RESPAWNED')}
-function escUI(dt){let on=held||(inPr&&!iDead&&PR&&PR.v==='me'),q=$('sg');if($('cup').hidden!==!(inPr&&!iDead))$('cup').hidden=!(inPr&&!iDead);if(q.hidden===!!on)q.hidden=!on;if(!on)return;
+function escUI(dt){let on=held||(inPr&&!iDead&&PR&&PR.v==='me'),q=$('sg');if(q.hidden===!!on)q.hidden=!on;if(!on)return;
  taps=Math.max(0,taps-dt*2);let aim=!held&&!stopTry&&PR.t<T[0],n=held?NG:NP,t;
  if(held)t='TAP [SPACE] FAST TO BREAK FREE!';else{let s=Math.max(0,T[1]-PR.t).toFixed(1);t=PR.t>=T[0]?'TOO LATE! '+s:aim?'STOP BUTTON: [SPACE] IN THE GREEN  '+s:'MISSED! TAP [SPACE] FAST!  '+s}
- $('sl').innerHTML=held?t:'ESCAPE FOR CUPCAKE AND GET REVENGE!<br>'+t;$('sb').style.display=!held&&PR.t>=T[0]?'none':'';$('sf').style.width=aim?'0':Math.min(100,taps/n*100)+'%';$('sz').style.display=$('sm').style.display=aim?'':'none';
+ q.style.top=!held&&look?'88%':!held?'36%':'';$('sl').innerHTML=held?t:'ESCAPE FOR CUPCAKE AND GET REVENGE!<br>'+t;$('sb').style.display=!held&&PR.t>=T[0]?'none':'';$('sf').style.width=aim?'0':Math.min(100,taps/n*100)+'%';$('sz').style.display=$('sm').style.display=aim?'':'none';
  if(aim){$('sz').style.left=(zone-ZW)*100+'%';$('sz').style.width=ZW*200+'%';$('sm').style.left=mark()*100+'%'}}
 function tryPress(){if(!nearPR()||stuck())return;if(holdRP)putIn(RP);else if(gr&&gr.st==='grab'){if(gr.rem){send({t:'e',k:'pp',i:G.indexOf(gr)});gr=null;pr.style.display='none'}else putIn(gr)}}
 const plateY=()=>{if(!PR||PR.t<0)return PTOP;let t=PR.t,e=x=>x*x*(3-2*x);if(t<T[0])return PTOP+(PHIT-PTOP)*e(t/T[0]);if(t<T[1])return PHIT+(PLOW-PHIT)*((t-T[0])/(T[1]-T[0]));if(t<T[2])return PLOW;return Y0+(PTOP-Y0)*e(Math.min(1,(t-T[2])/(T[3]-T[2])))};
@@ -355,7 +366,7 @@ function drawPress(dt){
  for(let i=0;i<12;i++)bx(-1.84+i*.335,y+.16,1.37,.335,.2,.04,i%2?'#15181b':mix('#f2b705','#b04a08'),up?-.03:-.01);
  zf=null}
 function drawIn(o){let k=crush(),c=o.c,on=k<.999&&k<1;SQ={x:o.x,y:PB,z:o.z,h:k,w:1+(1-k)*.45};if(k<.5)o.c='#6e1010';zf=pressZ(0);drawGilla(o);SQ=null;zf=null;o.c=c}
-function hint(){let t='';if(held)t='YOU ARE GRABBED!';else if(inPr&&!iDead)t='THEY PUT CUPCAKE IN THE PRESS TOO!';else if(PR&&PR.t<0&&(holdRP||(gr&&gr.st==='grab')))t=nearPR()?'PRESS [F] TO PUT '+(holdRP?net.opp.toUpperCase():'IT')+' IN THE PRESS':'CARRY '+(holdRP?net.opp.toUpperCase():'IT')+' TO THE PRESS';else if(canGrabRP())t='PRESS [E] TO GRAB '+net.opp.toUpperCase();if($('hn').textContent!==t)$('hn').textContent=t}
+function hint(){let t='';if(held)t='YOU ARE GRABBED!';else if(inPr&&!iDead)t=look?'':'THEY PUT CUPCAKE IN THE PRESS TOO!\n[V] LOOK AT CUPCAKE';else if(PR&&PR.t<0&&(holdRP||(gr&&gr.st==='grab')))t=nearPR()?'PRESS [F] TO PUT '+(holdRP?net.opp.toUpperCase():'IT')+' IN THE PRESS':'CARRY '+(holdRP?net.opp.toUpperCase():'IT')+' TO THE PRESS';else if(canGrabRP())t='PRESS [E] TO GRAB '+net.opp.toUpperCase();$('hn').style.left=inPr?'32%':'';if($('hn').textContent!==t)$('hn').textContent=t}
 // /gore: play the video, then kill all prey and cover the floor and screen in blood
 const gvv=$('gvv');
 function gore(){if(goreOn)return;goreOn=1;K={};md=0;document.exitPointerLock();if(AC)AC.suspend();$('gv').hidden=false;gvv.currentTime=0;gvv.muted=false;gvv.volume=1;
@@ -518,6 +529,7 @@ function frame(now){
  for(let p of polys){ctx.fillStyle=ctx.strokeStyle=p.c;ctx.beginPath();ctx.moveTo(p.s[0].x,p.s[0].y);for(let i=1;i<p.s.length;i++)ctx.lineTo(p.s[i].x,p.s[i].y);ctx.closePath();ctx.fill();ctx.stroke()}
  // screen overlays
  if(net&&RP&&!RP.dead&&seeRP()){let q=toCam([RP.x,(RP.y||0)+4.3,RP.z]);if(q.z>.5){let f=Math.min(W,H)*.85,sx=W/2+q.x*f/q.z,sy=H/2-q.y*f/q.z,t=net.opp+(RP.wp>1?' ['+['HAMMER','AK-47','KNIFE'][RP.wp-2]+']':'');ctx.font='bold 16px monospace';ctx.textAlign='center';ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeStyle='#000';ctx.strokeText(t,sx,sy);ctx.fillStyle=RP.dead?'#f66':'#fff';ctx.fillText(t,sx,sy);ctx.textAlign='left';ctx.lineJoin='miter'}}
+ if(inPr&&!iDead&&PR&&PR.v==='me')drawPhoto(rdt);
  if(fl>0){ctx.fillStyle='rgba(255,200,80,.1)';ctx.fillRect(0,0,W,H)}
  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
  let c0=fp||document.pointerLockElement===cv,chx=c0?W/2:mxp,chy=c0?H/2:myp;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(chx,chy,9,0,6.283);ctx.moveTo(chx-16,chy);ctx.lineTo(chx-5,chy);ctx.moveTo(chx+5,chy);ctx.lineTo(chx+16,chy);ctx.moveTo(chx,chy-16);ctx.lineTo(chx,chy-5);ctx.moveTo(chx,chy+5);ctx.lineTo(chx,chy+16);ctx.stroke();ctx.fillStyle='#f22';ctx.fillRect(chx-1.5,chy-1.5,3,3);
