@@ -57,6 +57,12 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(out[0], { 'content-type': 'application/json' }).end(JSON.stringify(out[1]));
   } else if (req.method === 'GET' && (req.url === '/' || req.url.startsWith('/?'))) {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(fs.readFileSync(path.join(dir, 'public', 'index.html')));
+  } else if (req.method === 'GET' && req.url.startsWith('/favicon.png')) {
+    try {
+      res.writeHead(200, { 'content-type': 'image/png' }).end(fs.readFileSync(path.join(dir, 'public', 'favicon.png')));
+    } catch {
+      res.writeHead(404).end('Favicon not found');
+    }
   } else res.writeHead(404).end('Not found');
 });
 
