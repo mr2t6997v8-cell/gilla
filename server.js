@@ -69,9 +69,9 @@ const server = http.createServer(async (req, res) => {
     } catch {
       res.writeHead(404).end('Favicon not found');
     }
-  } else if (req.method === 'GET' && req.url === '/guineapig.webp') {
+  } else if (req.method === 'GET' && req.url === '/cupcake.webp') {
     try {
-      res.writeHead(200, { 'content-type': 'image/webp', 'cache-control': 'public, max-age=86400' }).end(fs.readFileSync(path.join(dir, 'public', 'guineapig.webp')));
+      res.writeHead(200, { 'content-type': 'image/webp', 'cache-control': 'public, max-age=86400' }).end(fs.readFileSync(path.join(dir, 'public', 'cupcake.webp')));
     } catch {
       res.writeHead(404).end('Not found');
     }
