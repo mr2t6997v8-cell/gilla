@@ -36,8 +36,8 @@ canvas{display:block;width:100vw;height:100vh;cursor:none}
 #p{position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);color:#d00;font-size:28px;font-weight:bold;text-shadow:0 0 8px #fff;display:none;text-align:center;z-index:5}
 </style></head><body>
 <div id="ui">PREY: <span id="c">0</span> | <span id="w">HANDS</span><span id="a"></span><br>
-<small>[WASD] move [Shift] run [Mouse] look+aim (click to capture, Esc frees) [Click] attack [Space] jump / wall-jump<br>[1] hands [2] hammer [3] AK-47 [4] knife [Q] throw knife [E] hold: pull head off [R] reload [Tab] 1st/3rd person</small><br><label style="cursor:pointer;text-decoration:underline">♪ <span id="ml">Change song</span><input id="mf" type="file" accept="audio/*" hidden></label> <button id="ms" style="margin-left:8px;cursor:pointer;font:bold 12px monospace;padding:2px 8px;background:var(--panel);color:var(--ink);border:1px solid currentColor;border-radius:4px">■ Stop music</button></div>
-<div id="p">HOLD [E] TO PULL THE HEAD OFF</div>
+<small>[WASD] move [Shift] run [Mouse] look+aim (click to capture, Esc frees) [Click] attack [Space] jump / wall-jump<br>[1] hands [2] hammer [3] AK-47 [4] knife [Q] throw knife [E] hold: cheese pull head [R] reload [Tab] 1st/3rd person</small><br><label style="cursor:pointer;text-decoration:underline">♪ <span id="ml">Change song</span><input id="mf" type="file" accept="audio/*" hidden></label> <button id="ms" style="margin-left:8px;cursor:pointer;font:bold 12px monospace;padding:2px 8px;background:var(--panel);color:var(--ink);border:1px solid currentColor;border-radius:4px">■ Stop music</button></div>
+<div id="p">HOLD [E] TO CHEESE PULL HEAD</div>
 <div id="mn"><button id="mb">☰ Mode: MEDIUM</button><div id="mm" hidden><button data-m="easy">Easy</button><button data-m="medium">Medium</button><button data-m="hard">Hard</button></div></div>
 <div id="mn2"><button id="mb2">🎮 Singleplayer</button><div id="m2m" hidden><button data-p="0">Singleplayer</button><button data-p="1">Multiplayer</button></div></div>
 <div id="ov" hidden>
@@ -220,7 +220,7 @@ $('cx1').onclick=$('cx2').onclick=()=>setMP(0);
 const WS_URL=location.protocol.startsWith('http')?(location.protocol==='https:'?'wss://':'ws://')+location.host:'';
 let net=null,ws=null,RP=null,score=[0,0],lastS=0,lastShot=0,netG=0,myHp=100,iDead=0,bt2;
 const r2=v=>Math.round(v*100)/100,send=o=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))},st=t=>$('st').textContent=t;
-const banner=t=>{pr.textContent=t;pr.style.display='block';clearTimeout(bt2);bt2=setTimeout(()=>{pr.style.display='none';pr.textContent='HOLD [E] TO PULL THE HEAD OFF'},2500)};
+const banner=t=>{pr.textContent=t;pr.style.display='block';clearTimeout(bt2);bt2=setTimeout(()=>{pr.style.display='none';pr.textContent='HOLD [E] TO CHEESE PULL HEAD'},2500)};
 function mmStart(mode){
  if(!WS_URL){st('Live matches need the game server. Put its address in WS_URL in the code (see the setup steps).');return}
  if(ws){ws.onclose=null;try{ws.close()}catch(e){}}
