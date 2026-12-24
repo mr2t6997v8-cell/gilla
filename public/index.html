@@ -255,15 +255,16 @@ function onNet(d){
   else if(d.k==='pp'&&net.idx===0){let o=G[d.i];if(o&&o.st==='grab'&&o.by&&PR&&PR.t<0)putIn(o)}
   else if(d.k==='pv'&&PR){if(d.i<0){if(!iDead){held=0;inPr=1;inEyes();T=T8;Y0=PLOW;taps=0;stopTry=0;missT=0;zone=.2+R()*.6;noCmd();P.ix=P.iz=P.vy=0;PR.v='me';PR.t=0;PR.b=0}}else if(G[d.i]){T=TQ;Y0=PLOW;PR.v=G[d.i];PR.t=0;PR.b=0;if(gr===PR.v){gr=null;pr.style.display='none'}}}
   else if(d.k==='kill'&&net.idx===1){let o=G[d.i];if(o&&o.st!=='dead')kill(o,d.how,1)}
-  else if(d.k==='hit'&&net.mode==='war')hurt(d.d)
-  else if(d.k==='dead'&&net.mode==='war'){score[net.idx]++;RP.dead=1;holdRP=0;if(PR&&PR.v===RP)RP.mush=1;blood(RP.x,1.6,RP.z,100,9,6);chunks(RP.x,1.6,RP.z,50);for(let i=0;i<10;i++)gib(RP.x,1.5,RP.z,0,RP.c,.15+R()*.2);hs=.12;shake=.5;snd(.35,500,1.2);setTimeout(()=>{if(RP)RP.dead=RP.mush=0},3000);chk()}}
+  else if(d.k==='hit'&&(net.mode==='war'||d.d>=900))hurt(d.d)   // in DUO only /killduo (admins) can hurt your teammate
+  else if(d.k==='dead'){if(net.mode==='war')score[net.idx]++;RP.dead=1;holdRP=0;if(PR&&PR.v===RP)RP.mush=1;blood(RP.x,1.6,RP.z,100,9,6);chunks(RP.x,1.6,RP.z,50);for(let i=0;i<10;i++)gib(RP.x,1.5,RP.z,0,RP.c,.15+R()*.2);hs=.12;shake=.5;snd(.35,500,1.2);setTimeout(()=>{if(RP)RP.dead=RP.mush=0},3000);chk()}}
  else if(d.t==='left'){banner('Your teammate/opponent left');endNet()}}
 function drawW(o){let w=o.wp||1;if(w<2)return;let s=S(o.ry),c=C(o.ry),H=[o.x+c*.9+s*1.1,(o.y||0)+1.35,o.z-s*.9+c*1.1],f=[s,0,c],l=[c,0,-s];
  const e=(k,dy=0,m=0)=>[H[0]+f[0]*k+l[0]*m,H[1]+dy,H[2]+f[2]*k+l[2]*m];
  if(w===2){let k=o.sw?1.7:.4,dy=o.sw?-.9:2.1;limb(e(0,-.3),e(k,dy),.08,.08,'#6b4423',5);limb(e(k,dy,-.5),e(k,dy,.5),.3,.3,'#2b2b2b',4)}
  if(w===3){limb(e(-.8),e(1),.13,.13,'#1c1c1c',4);limb(e(.15),e(1),.18,.18,'#8a5a2b',4);limb(e(1),e(2.1),.05,.05,'#111',4);limb(e(-.8),e(-1.5,-.35),.11,.09,'#8a5a2b',4);limb(e(.25,-.05),e(.35,-.55),.1,.1,'#222',4);if(o.fl){let m=e(2.1);sphere(m[0],m[1],m[2],.45,.45,.45,0,'#ffe27a',0,6)}}
  if(w===4){let t=o.sw?.9:0;limb(e(t-.15),e(t+.3),.06,.06,'#222',4);limb(e(t+.3),e(t+1.2),.07,.02,'#cdd3da',4)}}
-function hurt(dm){if(iDead||!net)return;myHp-=dm;shake=.3;sb(2);if(myHp<=0){iDead=1;held=0;if(holdRP){holdRP=0;send({t:'e',k:'rl'})}send({t:'e',k:'dead'});score[1-net.idx]++;blood(P.x,1.6,P.z,100,9,6);chunks(P.x,1.6,P.z,50);banner('YOU DIED');setTimeout(()=>{if(net){P.x=6+net.idx*net.gap;P.z=6;if(inPr)P.y=0;inPr=0;outEyes();myHp=100;iDead=0}},3000);chk()}}
+function dropPrey(){if(!gr)return;if(gr.rem)send({t:'e',k:'pr',i:G.indexOf(gr)});else{gr.st='roam';gr.pr=0}gr=null;pr.style.display='none'}
+function hurt(dm){if(iDead||!net)return;myHp-=dm;shake=.3;sb(2);if(myHp<=0){iDead=1;held=0;if(holdRP){holdRP=0;send({t:'e',k:'rl'})}dropPrey();send({t:'e',k:'dead'});if(net.mode==='war')score[1-net.idx]++;blood(P.x,1.6,P.z,100,9,6);chunks(P.x,1.6,P.z,50);banner(net.mode==='duo'?'YOUR DUO KILLED YOU!':'YOU DIED');setTimeout(()=>{if(net&&iDead){P.x=6+net.idx*net.gap;P.z=6;P.y=P.vy=0;inPr=0;outEyes();myHp=100;iDead=0}},3000);chk()}}
 function chk(){if(net&&(score[0]>=5||score[1]>=5)){banner(score[net.idx]>=5?'YOU WIN!':'YOU LOSE');setTimeout(endNet,3500)}}
 function endNet(){if(goreOn)goreStop();gory=0;pReset();net=null;RP=null;SEED=0;wi=1e9;if(ws){ws.onclose=null;try{ws.close()}catch(e){}ws=null}G.forEach(o=>{o.off=0;o.rem=0;o.tx=undefined;respawn(o)});P.x=6;P.z=6;P.y=0;P.vy=0;if(multi)openOv()}
 document.querySelectorAll('.cd').forEach(c=>c.onclick=()=>mmStart(c.dataset.t==='duo'?'duo':'war'));
@@ -272,22 +273,23 @@ document.querySelectorAll('#m2m button').forEach(b=>b.onclick=()=>{setMP(+b.data
 (async()=>{let s=ses();if(s.user){try{if(API){let d=await auth('me');me=d.user;admin=!!d.admin}else me=s.user}catch(e){if(typeof e==='string'&&/expired/i.test(e))LS.set('gs','');else me=s.user}}})();
 // ADMIN COMMANDS (press / when logged in as an admin)
 const cmd=$('cmd');
-function openCmd(){cmd.placeholder=admin?'/kill  /fly  /unfly  /gore  /press  /respawn':'/respawn';document.exitPointerLock();cmd.hidden=false;cmd.value='/';cmd.focus()}
+function openCmd(){cmd.placeholder=admin?'/kill  /killduo  /fly  /unfly  /gore  /press  /respawn':'/respawn';document.exitPointerLock();cmd.hidden=false;cmd.value='/';cmd.focus()}
 cmd.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){cmd.hidden=true;cmd.blur()}else if(e.key==='Enter'){let c=cmd.value.trim().toLowerCase().replace(/^\/*/,'/');cmd.hidden=true;cmd.blur();runCmd(c)}};
 function runCmd(c){
  if(c==='/respawn')return goHome();
  if(!admin)return banner(c==='/'?'Commands: /respawn':'Admins only');
  if(c==='/kill'){if(net&&net.mode==='war')send({t:'e',k:'hit',d:999});else G.forEach(o=>{if(o.st==='roam'||o.st==='grab')kill(o,'smash')});banner('/kill')}
+ else if(c==='/killduo'){if(!net||net.mode!=='duo')banner('/killduo only works in DUO');else if(RP.dead)banner('Your duo is already dead');else{send({t:'e',k:'hit',d:999});banner('/killduo')}}
  else if(c==='/fly'){fly=!fly;if(!fly)P.vy=0;banner('Fly '+(fly?'ON (Space up, C down)':'OFF'))}
  else if(c==='/unfly'){fly=0;P.vy=0;banner('Fly OFF')}
  else if(c==='/gore'){if(net)send({t:'e',k:'gore'});gore()}
  else if(c==='/press'){if(PR&&PR.t>=0)return banner('The press is busy');let s=pressSpot();spawnPress(s.x,s.z,s.r);if(net)send({t:'e',k:'press',x:r2(s.x),z:r2(s.z),r:r2(s.r)})}
- else banner('Commands: /kill  /fly  /unfly  /gore  /press  /respawn')}
+ else banner('Commands: /kill  /killduo  /fly  /unfly  /gore  /press  /respawn')}
 // HYDRAULIC PRESS (/press): grab prey or your 1V1 opponent, carry them to it, [F] puts them in
 let PR=null,held=0,heldT=0,holdRP=0,holdT=0,inPr=0,gT=0,pgT;
-const stuck=()=>held||inPr,PB=.8,PTOP=5.1,PHIT=3.95,PLOW=.98,TQ=[1.4,3.8,4.8,6.4],T8=[6,8,9,10.6];
+const stuck=()=>held||inPr||iDead,PB=.8,PTOP=5.1,PHIT=3.95,PLOW=.98,TQ=[1.4,3.8,4.8,6.4],T8=[6,8,9,10.6];
 let T=TQ,Y0=PLOW,noGrab=0,taps=0,stopTry=0,zone=.5,missT=0;
-function pReset(){outEyes();T=TQ;Y0=PLOW;taps=0;PR=null;held=holdRP=inPr=0;gr=null;pr.style.display='none';$('hn').textContent=''}
+function pReset(){iDead=0;myHp=100;outEyes();T=TQ;Y0=PLOW;taps=0;PR=null;held=holdRP=inPr=0;gr=null;pr.style.display='none';$('hn').textContent=''}
 function pressSpot(){let b=null;for(const da of [0,.35,-.35,.7,-.7,1.2,-1.2,2,-2,3.1])for(const d of [6.5,5.5,8]){let r=P.ry+da,s={x:P.x+S(r)*d,z:P.z+C(r)*d,r:Math.atan2(P.x-(P.x+S(r)*d),P.z-(P.z+C(r)*d))};b=b||s;if(!wallN(s,2.7,0))return s}return b}
 function spawnPress(x,z,r){if(PR&&PR.v)return;PR={x,z,ry:r,t:-1,v:null,bl:0,b:0,drop:1};shake=.5;snd(.6,220,1.4)}
 function pPush(o){if(!PR)return;let dx=o.x-PR.x,dz=o.z-PR.z,d=Math.hypot(dx,dz)||.01;if(d<2.9){o.x=PR.x+dx/d*2.9;o.z=PR.z+dz/d*2.9}}
@@ -295,7 +297,7 @@ const nearPR=()=>PR&&PR.t<0&&Math.hypot(P.x-PR.x,P.z-PR.z)<5;
 const canGrabRP=()=>net&&net.mode==='war'&&PR&&PR.t<0&&!holdRP&&!stuck()&&!iDead&&!RP.dead&&performance.now()>noGrab&&Math.hypot(RP.x-P.x,RP.z-P.z)<3;
 function grabRP(){if(!canGrabRP())return;holdRP=1;holdT=8;send({t:'e',k:'gb'});snd(.2,400,.6)}
 function remGrab(o,dt){if(gr===o){gT-=dt;if(o.st==='dead'||(gT<0&&!(o.st==='grab'&&o.mine))){gr=null;pr.style.display='none'}}
- else if(!gr&&o.st==='roam'&&(wp===1||wp===2)&&Math.hypot(o.x-P.x,o.z-P.z)<2.9){gr=o;gT=1;pr.style.display='block';send({t:'e',k:'pg',i:G.indexOf(o)})}}
+ else if(!gr&&!iDead&&o.st==='roam'&&(wp===1||wp===2)&&Math.hypot(o.x-P.x,o.z-P.z)<2.9){gr=o;gT=1;pr.style.display='block';send({t:'e',k:'pg',i:G.indexOf(o)})}}
 function putIn(o){PR.v=o;PR.t=0;PR.b=0;T=o===RP?T8:TQ;Y0=PLOW;if(gr===o){gr=null;pr.style.display='none'}if(o===RP)holdRP=0;else{o.st='press';o.by=0}if(net)send({t:'e',k:'pv',i:o===RP?-1:G.indexOf(o)});snd(.3,250,.9)}
 // getting away: tap [SPACE] when grabbed; in the press hit the stop button in the green, or tap fast if you missed
 const NG=25,NP=20,mark=()=>{let x=(PR.t*.75)%2;return x<1?x:2-x},ZW=.09;
@@ -456,7 +458,7 @@ function frame(now){
  walls.concat(lints).forEach(w=>{if(Math.hypot(w.x-P.x,w.z-P.z)-Math.max(w.w,w.d)/2<48){if(w.l)box(w.x,5.65,w.z,w.w,2.5,w.d,0,w.c);else{box(w.x,3.45,w.z,w.w,6.9,w.d,0,w.c);if(Math.hypot(w.x-P.x,w.z-P.z)<30)box(w.x,.3,w.z,w.w+.1,.6,w.d+.1,0,'#8a6a34')}}});
  // player
  if(PR)drawPress(rdt);
- noP=fp||(inPr&&iDead);yo=P.y;if(inPr&&PR&&!iDead){let k=crush();SQ={x:P.x,y:0,z:P.z,h:k*.92,w:1+(1-k)*.45};zf=pressZ(0)}let sP=S(P.ry),cP=C(P.ry),aR=-.5,aL=-.6,t0=.6-sw;
+ noP=fp||iDead;yo=P.y;if(inPr&&PR&&!iDead){let k=crush();SQ={x:P.x,y:0,z:P.z,h:k*.92,w:1+(1-k)*.45};zf=pressZ(0)}let sP=S(P.ry),cP=C(P.ry),aR=-.5,aL=-.6,t0=.6-sw;
  if(gr?.st==='exec')aR=-2.3-gr.pr*.6;
  else if(wp===2)aR=sw>0?(t0<.22?-.5-2.1*(t0/.22):t0<.4?-2.6+1.7*((t0-.22)/.18):-.9+.4*((t0-.4)/.2)):-1.1;
  else if(wp===3){aR=-1.45;aL=-1.2}
@@ -499,7 +501,7 @@ function frame(now){
    else if(o.tm<=0){let a=R()*6.28;o.dx=C(a);o.dz=S(a);o.tm=2+R()*3}
    o.y=o.y||0;o.vy=o.vy||0;o.ix=o.ix||0;o.iz=o.iz||0;let sp=d<18?MD[mode].sp:3.2;
    if(o.y>.01||o.vy>0){o.x+=o.ix*dt;o.z+=o.iz*dt;o.vy-=28*dt;o.y+=o.vy*dt;if(o.y<=0){o.y=0;o.vy=0;o.ix=o.iz=0}}else{o.x+=o.dx*sp*dt;o.z+=o.dz*sp*dt}hit(o,.8);pPush(o);o.ry=Math.atan2(o.dx,o.dz);
-   if(d<2.3&&!gr&&(wp===1||wp===2)){o.st='grab';gr=o;pr.style.display='block'}
+   if(d<2.3&&!gr&&!iDead&&(wp===1||wp===2)){o.st='grab';gr=o;pr.style.display='block'}
   }else if(o.st==='grab'&&o.by&&RP){o.y=0;o.x=RP.x+S(RP.ry)*1.6;o.z=RP.z+C(RP.ry)*1.6;o.ry=RP.ry;o.t+=dt*26;o.vp=RP.q||0}
    else if(o.st==='grab'){o.y=0;o.x=P.x+sP*1.6;o.z=P.z+cP*1.6;o.ry=P.ry;o.t+=dt*26}
   else if(o.st==='exec'){o.x=P.x+sP*(1.6+Math.min(1,o.pr*3)*1.7);o.z=P.z+cP*(1.6+Math.min(1,o.pr*3)*1.7);o.ry=P.ry;o.t+=dt*26;pullHead(o,dt);if(o.pr>=1)kill(o,'rip');else if(o.pr<=0){o.st='grab';o.pr=0;pr.style.display='block'}}
