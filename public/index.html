@@ -29,7 +29,7 @@ body{-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:non
 .cd h2{margin:8px 0 4px;font-size:30px;text-shadow:2px 2px 0 #000}.cd p{margin:0;font-size:13px;text-shadow:1px 1px 0 #000}
 .duo{background:linear-gradient(#2d6cdf,#14378a)}.war{background:linear-gradient(#e0443a,#8a1410)}
 #st{max-width:520px;margin:14px auto 0;text-shadow:1px 1px 0 #000;min-height:20px}#wh{margin-bottom:10px;text-shadow:1px 1px 0 #000}
-#cmd{position:fixed;left:50%;bottom:8%;transform:translateX(-50%);width:min(420px,86vw);z-index:30;padding:10px;font:16px monospace;background:rgba(0,0,0,.75);color:#fff;border:2px solid #fff;border-radius:4px}#cmd[hidden]{display:none}
+#cmd{position:fixed;left:50%;bottom:8%;transform:translateX(-50%);width:min(560px,86vw);z-index:30;padding:10px;font:16px monospace;background:rgba(0,0,0,.75);color:#fff;border:2px solid #fff;border-radius:4px}#cmd[hidden]{display:none}
 #gv{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#a80d0d 0,#5a0404 55%,#1c0000 100%)}#gv[hidden]{display:none}
 #gv video{max-width:96vw;max-height:94vh;border-radius:6px;box-shadow:0 0 90px 30px rgba(255,0,0,.45)}#gv::after{content:'';position:absolute;inset:0;background:rgba(190,0,0,.22);pointer-events:none}
 #pg{position:fixed;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#d01616,#8a0606);cursor:pointer}#pg[hidden]{display:none}#pg svg{width:min(92vw,170vh);height:auto;animation:pgin .25s ease-out}@keyframes pgin{from{transform:scale(1.5);opacity:0}}
@@ -149,9 +149,12 @@ function kill(o,how,loc){if(net&&o.rem&&!loc){send({t:'e',k:'pk',i:G.indexOf(o),
  if(Math.hypot(o.x-P.x,o.z-P.z)<9)sb(how==='press'?12:how==='smash'||how==='blast'?7:5);
 }
 function respawn(o){if(o.pool>.4)DC.push({x:o.x,z:o.z,r:o.pool,ps:o.ps,c:'#5c0606'});let a=R()*6.28,d=30+R()*35;o.x=P.x+C(a)*d;o.z=P.z+S(a)*d;hit(o,.8);Object.assign(o,{st:'roam',mush:0,by:0,pr:0,vp:0,y:0,vy:0,ix:0,iz:0,jc:0,hp:100,nohead:0,sq:1,sp:0,pool:0,c:cols[R()*7|0],t:R()*10,tm:0})}
-function smash(){let tx=P.x+S(P.ry)*2.8,tz=P.z+C(P.ry)*2.8;if(net&&net.mode==='war'&&RP&&!RP.dead&&Math.hypot(RP.x-tx,RP.z-tz)<2.6){send({t:'e',k:'hit',d:34});blood(RP.x,1.6,RP.z,40,6,6)}snd(.25,300,1);shake=Math.max(shake,.25);G.forEach(o=>{if((o.st==='roam'||o.st==='grab')&&Math.hypot(o.x-tx,o.z-tz)<2.6)kill(o,'smash')})}
-function stab(){let tx=P.x+S(P.ry)*1.9,tz=P.z+C(P.ry)*1.9;if(net&&net.mode==='war'&&RP&&!RP.dead&&Math.hypot(RP.x-tx,RP.z-tz)<2.2){send({t:'e',k:'hit',d:34});blood(RP.x,1.6,RP.z,25,5,5)}snd(.12,1800,.5);G.forEach(o=>{if((o.st==='roam'||o.st==='grab')&&Math.hypot(o.x-tx,o.z-tz)<2.2)kill(o,'stab')})}
+function smash(){let tx=P.x+S(P.ry)*2.8,tz=P.z+C(P.ry)*2.8;if(fight()&&RP&&!RP.dead&&Math.hypot(RP.x-tx,RP.z-tz)<2.6){send({t:'e',k:'hit',d:34});blood(RP.x,1.6,RP.z,40,6,6)}snd(.25,300,1);shake=Math.max(shake,.25);G.forEach(o=>{if((o.st==='roam'||o.st==='grab')&&Math.hypot(o.x-tx,o.z-tz)<2.6)kill(o,'smash')})}
+function stab(){let tx=P.x+S(P.ry)*1.9,tz=P.z+C(P.ry)*1.9;if(fight()&&RP&&!RP.dead&&Math.hypot(RP.x-tx,RP.z-tz)<2.2){send({t:'e',k:'hit',d:34});blood(RP.x,1.6,RP.z,25,5,5)}snd(.12,1800,.5);G.forEach(o=>{if((o.st==='roam'||o.st==='grab')&&Math.hypot(o.x-tx,o.z-tz)<2.2)kill(o,'stab')})}
 function throwK(){if(!kh||gr?.st==='exec')return;kh=0;kt=.9;KN.push({x:P.x+S(P.ry)*1.2,y:2.3,z:P.z+C(P.ry)*1.2,vx:S(P.ry)*45,vz:C(P.ry)*45,a:0,l:2.5,st:0});snd(.15,3000,.3);if(net){let k=KN[KN.length-1];send({t:'e',k:'kn',x:r2(k.x),z:r2(k.z),vx:r2(k.vx),vz:r2(k.vz)})}}
+// players can hurt each other in 1V1, and in DUO when an admin turns on /friendlyfire
+const fight=()=>net&&(net.mode==='war'||net.ff);
+function setFF(on){if(!net||net.mode!=='duo')return;net.ff=on?1:0;if(!iDead)myHp=100;banner('FRIENDLY FIRE '+(on?'ON! YOU CAN HURT YOUR DUO':'OFF'))}
 // WEAPONS. dR = damage to players (100 HP), dP = damage to prey (100 HP), pel = pellets per shot
 const WN=['HANDS','HAMMER','AK-47','KNIFE','MACHETE','SHOTGUN','SNIPER','MINIGUN','ROCKET LAUNCHER'];
 const GUN={3:{n:30,rate:.1,rl:1.4,dR:20,dP:34,pel:1,sp:0,far:60,k:.05},6:{n:6,rate:.8,rl:2,dR:9,dP:26,pel:10,sp:.13,far:26,k:.35},7:{n:5,rate:1.2,rl:2.2,dR:75,dP:200,pel:1,sp:0,far:75,k:.3},8:{n:150,rate:.045,rl:3.2,dR:7,dP:17,pel:1,sp:.045,far:55,k:.04},9:{n:1,rate:.5,rl:1.9,k:.4}};
@@ -163,7 +166,7 @@ function reload(){let g=GUN[wp];if(g&&rl<=0&&AM[wp]<g.n){rl=g.rl;zoom(0);snd(.12
 function hurtRP(d){while(d>0){send({t:'e',k:'hit',d:Math.min(34,d)});d-=34}}   // the server only allows 34 per hit
 function shoot(){lastShot=performance.now();let g=GUN[wp];if(wp===9){fireR();return}
  snd(wp===6?.35:wp===7?.5:wp===8?.08:.2,wp===6?900:wp===7?1500:2400,wp===6?1.3:wp===7?1.1:wp===8?.4:.6);
- let foe=net&&net.mode==='war'&&RP&&!RP.dead,sum=0,seen=new Set();
+ let foe=fight()&&RP&&!RP.dead,sum=0,seen=new Set();
  for(let p=0;p<g.pel;p++){let a=P.ry+(g.pel>1?(p/(g.pel-1)-.5)*2*g.sp+(R()-.5)*.03:(R()-.5)*2*g.sp),fx=S(a),fz=C(a),wt=g.far,bt=g.far,best=null;
   for(let t=.5;t<g.far;t+=.5){let px=P.x+fx*t,pz=P.z+fz*t;if(walls.some(w=>Math.abs(px-w.x)<w.w/2&&Math.abs(pz-w.z)<w.d/2)){wt=t;break}}
   G.forEach(o=>{if(o.st!=='roam'&&o.st!=='grab')return;let dx=o.x-P.x,dz=o.z-P.z,t=dx*fx+dz*fz,pd=Math.abs(dx*fz-dz*fx);if(t>0&&t<wt&&pd<1.1&&t<bt){bt=t;best=o}});
@@ -171,7 +174,7 @@ function shoot(){lastShot=performance.now();let g=GUN[wp];if(wp===9){fireR();ret
   let d=Math.min(bt,wt);TR.push({a:MZ.slice(),b:[P.x+fx*d,1.9+(g.pel>1?(R()-.5)*.9:0),P.z+fz*d],l:wp===7?.14:.05,w:wp===7?.05:0});
   if(best){blood(best.x,1.6,best.z,g.pel>1?6:wp===7?40:wp===8?7:14,4,4);best.hp-=g.dP;seen.add(best);if(best.hp<=0)kill(best,wp===6&&bt<7?'blast':wp===7?'slash':'shot')}}
  if(seen.size)snd(.12,900,.4);if(sum){hurtRP(sum);blood(RP.x,1.6,RP.z,Math.min(60,10+sum),5,5)}}
-function slash(){let tx=P.x+S(P.ry)*2.2,tz=P.z+C(P.ry)*2.2;snd(.16,2600,.6);if(net&&net.mode==='war'&&RP&&!RP.dead&&Math.hypot(RP.x-tx,RP.z-tz)<2.5){hurtRP(34);blood(RP.x,1.9,RP.z,45,7,6);snd(.2,900,.8)}
+function slash(){let tx=P.x+S(P.ry)*2.2,tz=P.z+C(P.ry)*2.2;snd(.16,2600,.6);if(fight()&&RP&&!RP.dead&&Math.hypot(RP.x-tx,RP.z-tz)<2.5){hurtRP(34);blood(RP.x,1.9,RP.z,45,7,6);snd(.2,900,.8)}
  G.forEach(o=>{if((o.st==='roam'||o.st==='grab')&&Math.hypot(o.x-tx,o.z-tz)<2.5)kill(o,'slash')})}
 // rockets: they fly, hit the first thing and blow up everything around it
 function fireR(){let k={x:P.x+S(P.ry)*1.6,y:Math.max(1.5,Math.min(5,MZ[1])),z:P.z+C(P.ry)*1.6,vx:S(P.ry)*36,vz:C(P.ry)*36,l:2.6};KR.push(k);snd(.5,700,1);if(net)send({t:'e',k:'rk',x:r2(k.x),y:r2(k.y),z:r2(k.z),vx:r2(k.vx),vz:r2(k.vz)})}
@@ -179,11 +182,11 @@ function boom(k){for(let i=0;i<70;i++){let c=['#ffe27a','#ff9a2e','#ff5a1e','#3a
  for(let i=0;i<5;i++)addDecal(k.x+(R()-.5)*4,k.z+(R()-.5)*4,1+R()*1.6,['#1a1712','#2a251c'][R()*2|0]);k.b=.16;
  let d=Math.hypot(k.x-P.x,k.z-P.z);shake=Math.max(shake,Math.max(.1,1-d/30));snd(.9,Math.max(160,500-d*9),Math.max(.3,1.8-d/25));if(k.foe)return;
  G.forEach(o=>{if((o.st==='roam'||o.st==='grab')&&Math.hypot(o.x-k.x,o.z-k.z)<6.5)kill(o,'blast')});
- if(net&&net.mode==='war'&&!RP.dead){let r=Math.hypot(RP.x-k.x,RP.z-k.z);if(r<6.5){hurtRP(r<2.2?100:Math.round(85-r*9));blood(RP.x,1.6,RP.z,60,9,7)}}}
+ if(fight()&&!RP.dead){let r=Math.hypot(RP.x-k.x,RP.z-k.z);if(r<6.5){hurtRP(r<2.2?100:Math.round(85-r*9));blood(RP.x,1.6,RP.z,60,9,7)}}}
 function rockets(dt){for(let i=KR.length-1;i>=0;i--){let k=KR[i];
  if(k.b!==undefined){k.b-=dt;if(k.b<=0){KR.splice(i,1);continue}let r=(.16-k.b)*26+.6;sphere(k.x,k.y,k.z,r,r*.85,r,0,'#ffd35a',0,8);sphere(k.x,k.y+.3,k.z,r*.6,r*.6,r*.6,0,'#fff6d0',0,6);continue}
  k.l-=dt;let n=Math.max(1,Math.ceil(36*dt/.4)),hitIt=k.l<=0;
- for(let s=0;s<n&&!hitIt;s++){k.x+=k.vx*dt/n;k.z+=k.vz*dt/n;hitIt=walls.some(w=>Math.abs(k.x-w.x)<w.w/2+.1&&Math.abs(k.z-w.z)<w.d/2+.1)||G.some(o=>!o.off&&(o.st==='roam'||o.st==='grab')&&gr!==o&&Math.hypot(o.x-k.x,o.z-k.z)<1.2)||(net&&net.mode==='war'&&(k.foe?Math.hypot(P.x-k.x,P.z-k.z)<1.2:!RP.dead&&Math.hypot(RP.x-k.x,RP.z-k.z)<1.2))}
+ for(let s=0;s<n&&!hitIt;s++){k.x+=k.vx*dt/n;k.z+=k.vz*dt/n;hitIt=walls.some(w=>Math.abs(k.x-w.x)<w.w/2+.1&&Math.abs(k.z-w.z)<w.d/2+.1)||G.some(o=>!o.off&&(o.st==='roam'||o.st==='grab')&&gr!==o&&Math.hypot(o.x-k.x,o.z-k.z)<1.2)||(fight()&&(k.foe?Math.hypot(P.x-k.x,P.z-k.z)<1.2:!RP.dead&&Math.hypot(RP.x-k.x,RP.z-k.z)<1.2))}
  if(hitIt){boom(k);continue}
  let dx=k.vx/36,dz=k.vz/36;limb([k.x-dx*.5,k.y,k.z-dz*.5],[k.x+dx*.4,k.y,k.z+dz*.4],.13,.13,'#4d5a34',6);limb([k.x+dx*.4,k.y,k.z+dz*.4],[k.x+dx*.85,k.y,k.z+dz*.85],.17,.02,'#6e7f49',6);sphere(k.x-dx*.7,k.y,k.z-dz*.7,.24,.2,.24,0,R()<.5?'#ffb13d':'#fff0a8',0,5);
  if(R()<.8)BL.push({x:k.x-dx,y:k.y,z:k.z-dz,vx:(R()-.5),vy:1.2,vz:(R()-.5),l:.5,s:.12+R()*.16,f:1,c:['#8d867c','#6b655d'][R()*2|0]})}}
@@ -312,6 +315,7 @@ function onNet(d){
   else if(d.k==='vc')voiceIn(d.d)
   else if(d.k==='tu'){if(!net.over&&net.mode==='war'&&performance.now()-net.t0>(HUNT-8)*1000)finish("TIME'S UP! IT'S A DRAW")}
   else if(d.k==='pn')pingAll(1)
+  else if(d.k==='ff')setFF(d.on)
   else if(d.k==='sg'&&net.idx===0)addGilla(+d.x||0,+d.z||0)
   else if(d.k==='rk')KR.push({x:+d.x,y:+d.y||2.4,z:+d.z,vx:+d.vx,vz:+d.vz,l:2.6,foe:1})
   else if(d.k==='kn'){KN.push({x:d.x,y:2.3,z:d.z,vx:d.vx,vz:d.vz,a:0,l:2.5,st:0,foe:1});snd(.15,3000,.2)}
@@ -325,7 +329,7 @@ function onNet(d){
   else if(d.k==='pp'&&net.idx===0){let o=G[d.i];if(o&&o.st==='grab'&&o.by&&PR&&PR.t<0)putIn(o)}
   else if(d.k==='pv'&&PR){if(d.i<0){if(!iDead){held=0;inPr=1;inEyes();T=T8;Y0=PLOW;taps=0;stopTry=0;missT=0;zone=.2+R()*.6;noCmd();P.ix=P.iz=P.vy=0;PR.v='me';PR.t=0;PR.b=0}}else if(G[d.i]){T=TQ;Y0=PLOW;PR.v=G[d.i];PR.t=0;PR.b=0;if(gr===PR.v){gr=null;pr.style.display='none'}}}
   else if(d.k==='kill'&&net.idx===1){let o=G[d.i];if(o&&o.st!=='dead')kill(o,d.how,1)}
-  else if(d.k==='hit'&&(net.mode==='war'||d.d>=900))hurt(d.d)   // in DUO only /killduo (admins) can hurt your teammate
+  else if(d.k==='hit'&&(fight()||d.d>=900))hurt(d.d)   // in DUO only /killduo hurts your teammate, unless /friendlyfire is on
   else if(d.k==='dead'){if(net.mode==='war')score[net.idx]++;RP.dead=1;holdRP=0;if(PR&&PR.v===RP)RP.mush=1;blood(RP.x,1.6,RP.z,100,9,6);chunks(RP.x,1.6,RP.z,50);for(let i=0;i<10;i++)gib(RP.x,1.5,RP.z,0,RP.c,.15+R()*.2);hs=.12;shake=.5;snd(.35,500,1.2);setTimeout(()=>{if(RP)RP.dead=RP.mush=0},3000);chk()}}
  else if(d.t==='left'){banner('Your teammate/opponent left');endNet()}}
 function drawW(o){let w=o.wp||1;if(w<2)return;let s=S(o.ry),c=C(o.ry),H=[o.x+c*.9+s*1.1,(o.y||0)+1.35,o.z-s*.9+c*1.1],f=[s,0,c],l=[c,0,-s];
@@ -368,7 +372,7 @@ document.querySelectorAll('#m2m button').forEach(b=>b.onclick=()=>{setMP(+b.data
 (async()=>{let s=ses();if(s.user){try{if(API){let d=await auth('me');me=d.user;admin=!!d.admin}else me=s.user}catch(e){if(typeof e==='string'&&/expired/i.test(e))LS.set('gs','');else me=s.user}}})();
 // ADMIN COMMANDS (press / when logged in as an admin)
 const cmd=$('cmd');
-function openCmd(){cmd.placeholder=admin?'/kill  /killduo  /spawngilla  /ping  /fly  /unfly  /gore  /press  /respawn':'/respawn';document.exitPointerLock();cmd.hidden=false;cmd.value='/';cmd.focus()}
+function openCmd(){cmd.placeholder=admin?'/kill  /killduo  /friendlyfire  /spawngilla  /ping  /fly  /unfly  /gore  /press  /respawn':'/respawn';document.exitPointerLock();cmd.hidden=false;cmd.value='/';cmd.focus()}
 cmd.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){cmd.hidden=true;cmd.blur()}else if(e.key==='Enter'){let c=cmd.value.trim().toLowerCase().replace(/^\/*/,'/');cmd.hidden=true;cmd.blur();runCmd(c)}};
 function runCmd(c){
  if(c==='/respawn')return goHome();
@@ -380,8 +384,9 @@ function runCmd(c){
  else if(c==='/gore'){if(net)send({t:'e',k:'gore'});gore()}
  else if(c==='/press'){if(PR&&PR.t>=0)return banner('The press is busy');let s=pressSpot();spawnPress(s.x,s.z,s.r);if(net)send({t:'e',k:'press',x:r2(s.x),z:r2(s.z),r:r2(s.r)})}
  else if(c==='/spawngilla')spawnG()
+ else if(c==='/friendlyfire'){if(!net||net.mode!=='duo')banner('/friendlyfire only works in DUO');else{let on=net.ff?0:1;send({t:'e',k:'ff',on});setFF(on)}}
  else if(c==='/ping'){pingAll(1);if(net)send({t:'e',k:'pn'});banner('PING!')}
- else banner('Commands: /kill  /killduo  /spawngilla  /ping  /fly  /unfly  /gore  /press  /respawn')}
+ else banner('Commands: /kill  /killduo  /friendlyfire  /spawngilla  /ping  /fly  /unfly  /gore  /press  /respawn')}
 // HYDRAULIC PRESS (/press): grab prey or your 1V1 opponent, carry them to it, [F] puts them in
 let PR=null,held=0,heldT=0,holdRP=0,holdT=0,inPr=0,gT=0,pgT;
 const stuck=()=>held||inPr||iDead,PB=.8,PTOP=5.1,PHIT=3.95,PLOW=.98,TQ=[1.4,3.8,4.8,6.4],T8=[6,8,9,10.6];
@@ -557,7 +562,7 @@ function menuItems(){if(cpOn===2)return WN.map((n,i)=>[n,()=>setW(i+1)]);let a=[
  else a.push([XR?'MULTIPLAYER: LOG IN BEFORE VR':'MULTIPLAYER (LOG IN)',()=>{if(!XR)setMP(1)}]);
  if(!net)a.push(["GILLA'S: "+mode.toUpperCase(),()=>{let l=['easy','medium','hard'];mode=l[(l.indexOf(mode)+1)%3];$('mb').textContent='\u2630 Mode: '+mode.toUpperCase();return 1}]);
  a.push([(musOff?'PLAY':'STOP')+' MUSIC',()=>$('ms').onclick()]);if(!XR)a.push(['CHANGE VIEW',()=>tap('Tab')]);
- if(admin)['/press','/spawngilla','/ping','/kill',...(net&&net.mode==='duo'?['/killduo']:[]),fly?'/unfly':'/fly','/gore'].forEach(c=>a.push([c,()=>runCmd(c)]));
+ if(admin)['/press','/spawngilla','/ping','/kill',...(net&&net.mode==='duo'?['/killduo','/friendlyfire']:[]),fly?'/unfly':'/fly','/gore'].forEach(c=>a.push([c,()=>runCmd(c)]));
  if(XR)a.push(['EXIT VR',()=>XR.s.end()]);return a}
 function drawMenu(){let l=menuItems();cpI=(cpI+l.length)%l.length;$('cp').replaceChildren(...l.map((m,i)=>{let b=document.createElement('button');b.textContent=m[0];b.className=i===cpI?'on':'';b.onclick=()=>{cpI=i;pickMenu()};return b}));let b=$('cp').children[cpI];if(b&&!XR)b.scrollIntoView({block:'nearest'})}
 function openMenu(o){cpOn=o;$('cp').hidden=!o||!!XR;K={};mvX=mvY=0;md=0;if(o){cpI=o===2?wp-1:0;drawMenu();document.exitPointerLock()}}
@@ -667,7 +672,7 @@ function xrHands(dt){let X=XR,D=v=>xrDir(v),now=performance.now();
   if(wp===4&&kh){limb(A(-.1,0),A(.16,0),.04,.04,'#222',5);limb(A(.16,0),A(.8,.04),.06,.01,'#cdd3da',4);tip=A(.75,.03)}
   if(tip){let o=X.old,v=o?Math.hypot(tip[0]-o[0]-(cam.x-o[3]),tip[1]-o[1],tip[2]-o[2]-(cam.z-o[4]))/Math.max(dt,.008):0;X.old=[...tip,cam.x,cam.z];
    if(v>(wp===2?4:3)&&v<120&&now>X.hitT){let near=(o,r)=>Math.hypot(o.x-tip[0],o.z-tip[2])<r&&tip[1]<4.4+(o.y||0);
-    if(net&&net.mode==='war'&&!RP.dead&&near(RP,1.5)){X.hitT=now+450;send({t:'e',k:'hit',d:34});blood(RP.x,1.8,RP.z,40,6,6);snd(.25,400,1);pulse(1,1,120)}
+    if(fight()&&!RP.dead&&near(RP,1.5)){X.hitT=now+450;send({t:'e',k:'hit',d:34});blood(RP.x,1.8,RP.z,40,6,6);snd(.25,400,1);pulse(1,1,120)}
     else{let o=G.find(o=>!o.off&&(o.st==='roam'||o.st==='grab')&&near(o,1.5));if(o){X.hitT=now+300;kill(o,wp===2?'smash':wp===5?'slash':'stab');pulse(1,1,140)}}}}else X.old=null});
  let l=X.hands[0];X.photo=null;if(inPr&&!iDead&&PIC.naturalWidth&&l){let p=xrPos(l.p),f=D(l.f),u=D(l.u),r=D(l.r),c=[0,1,2].map(k=>p[k]+f[k]*.12+u[k]*.42+r[k]*.12);X.photo=[[-1,-1],[1,-1],[1,1],[-1,1]].map(a=>[0,1,2].map(k=>c[k]+r[k]*a[0]*.42+(u[k]*.9+f[k]*.35)*a[1]*.47))}}
 function xrHud(){let X=XR,c=X.hud,w=1024,h=640;c.clearRect(0,0,w,h);c.textAlign='center';c.lineJoin='round';
@@ -752,7 +757,7 @@ function frame(now){
  fc-=dt;fl-=dt;if(stuck())zoom(0);if(fc<0)fc=0;if(rl>0){rl-=dt;if(rl<=0&&GUN[wp]){AM[wp]=GUN[wp].n;snd(.08,2200,.4)}}
  if(sw>0){sw-=dt;if(!swHit&&SWD[wp]&&SWD[wp][0]-sw>=SWD[wp][1]){swHit=1;if(wp===4)stab();else if(wp===5)slash();else smash()}}
  if(XR)P.ry=cam.yaw;
- $('w').textContent=WN[wp-1];$('a').textContent=GUN[wp]?(rl>0?' RELOADING':' '+AM[wp]+'/'+GUN[wp].n):(wp===4&&!kh?' (thrown)':'');if(net&&net.mode==='war')$('a').textContent+='  YOU '+score[net.idx]+' : '+score[1-net.idx]+' OPP  HP '+Math.max(0,myHp);if(kt>0){kt-=dt;if(kt<=0)kh=1}
+ $('w').textContent=WN[wp-1];$('a').textContent=GUN[wp]?(rl>0?' RELOADING':' '+AM[wp]+'/'+GUN[wp].n):(wp===4&&!kh?' (thrown)':'');if(net&&net.mode==='war')$('a').textContent+='  YOU '+score[net.idx]+' : '+score[1-net.idx]+' OPP  HP '+Math.max(0,myHp);if(net&&net.ff)$('a').textContent+='  FRIENDLY FIRE  HP '+Math.max(0,myHp);if(kt>0){kt-=dt;if(kt<=0)kh=1}
  // camera
  let cd=fp?0:6.8;cam.x=P.x-S(cam.yaw)*C(cam.pitch)*cd+(R()-.5)*shake;cam.y=(fp?3.1:2.3+S(cam.pitch)*6.8)+P.y+(R()-.5)*shake*.7;cam.z=P.z-C(cam.yaw)*C(cam.pitch)*cd+(R()-.5)*shake;
  if(XR){cam.x=P.x;cam.z=P.z;cam.y=XR.h.y*XS+XR.oy+P.y;poly([[P.x-70,0,P.z-70],[P.x+70,0,P.z-70],[P.x+70,0,P.z+70],[P.x-70,0,P.z+70]],gory?'#780a0a':'#b59e4c',0,999)}
@@ -791,7 +796,7 @@ function frame(now){
    for(let s=0;s<n&&!k.st;s++){k.x+=k.vx*dt/n;k.z+=k.vz*dt/n;const stop=()=>{k.st=1;k.l=Math.min(k.l,4)};
     if(walls.some(w=>Math.abs(k.x-w.x)<w.w/2&&Math.abs(k.z-w.z)<w.d/2)){stop();break}
     if(k.foe){if(Math.hypot(P.x-k.x,P.z-k.z)<1.1)stop();continue}   // thrown by the other player: only for show, their game counts the hit
-    if(net&&net.mode==='war'&&!RP.dead&&Math.hypot(RP.x-k.x,RP.z-k.z)<1.2){stop();send({t:'e',k:'hit',d:25});send({t:'e',k:'hit',d:25});blood(RP.x,1.9,RP.z,45,6,6);snd(.2,800,.9);shake=Math.max(shake,.15);break}
+    if(fight()&&!RP.dead&&Math.hypot(RP.x-k.x,RP.z-k.z)<1.2){stop();send({t:'e',k:'hit',d:25});send({t:'e',k:'hit',d:25});blood(RP.x,1.9,RP.z,45,6,6);snd(.2,800,.9);shake=Math.max(shake,.15);break}
     for(const o of G)if((o.st==='roam'||o.st==='grab')&&Math.hypot(o.x-k.x,o.z-k.z)<1.1){stop();kill(o,'stab');break}}}
   else k.y=Math.max(.15,k.y-dt*6);
   let dx=k.vx/45,dz=k.vz/45,a=k.st?0:k.a,dr=[dx*C(a),S(a),dz*C(a)];limb([k.x-dr[0]*.6,k.y-dr[1]*.6,k.z-dr[2]*.6],[k.x+dr[0]*.6,k.y+dr[1]*.6,k.z+dr[2]*.6],.05,.03,'#cdd3da',4)}
